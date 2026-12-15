@@ -1,4 +1,5 @@
 import {defineConfig,loadEnv} from 'vite'
+import {generate} from './local-model.js'
 import react from '@vitejs/plugin-react'
 import {createHash,randomBytes} from 'node:crypto'
 let next=0
@@ -29,10 +30,11 @@ export default defineConfig(({mode})=>{
  let body=''
  for await(const chunk of req){body+=chunk;if(body.length>300000)throw Error('Input too large')}
  const input=JSON.parse(body)
- const value=await history(input,env)
+ const value=input.action==='coach'?await generate(input,env):await history(input,env)
  res.end(JSON.stringify(value))
  }catch(e){res.statusCode=400;res.end(JSON.stringify({error:e.message}))}
  })
  }
  return {plugins:[react(),{name:'local-coach',configureServer:setup,configurePreviewServer:setup}],server:{host:'localhost',strictPort:true}}
 })
+

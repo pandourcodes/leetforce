@@ -8,7 +8,7 @@ import {personal,sample,type Row,classify,key} from '../../packages/data'
 import {seed} from '../../packages/data/demo'
 import {Overview,List,type Context} from './Overview'
 import {Library,Import} from './Library'
-import {features,Review,Connections} from './features'
+import {features,Review,Connections,Feature} from './features'
 const nav:Record<string,typeof Settings>={Overview:LayoutDashboard,'My Solutions':FolderCode,...features,Settings}
 export type Props=Context&{db:typeof personal,r?:Row,update:(patch:Partial<Row>)=>void}
 function App(){
@@ -50,8 +50,10 @@ return <div className={(light?'light ':'')+(collapsed?'closed':'')}>
 {modal&&<div className="overlay" role="presentation"><section role="dialog" className="card dialog"><button type="button" className="close" aria-label="Close" onClick={()=>show('')}><X/></button>
 {modal==='Import'?<>{demo&&<p>Saving to your personal workspace.</p>}<Import save={async v=>{await personal.rows.add(v);if(demo)switchMode();open(v)}}/></>:modal==='Search'?<><h2>Search solutions</h2><input placeholder="Problem or code" value={query} onChange={e=>set(e.target.value)}/><List rows={rows.filter(r=>(r.title+r.code).toLowerCase().includes(query.toLowerCase())).slice(0,30)} open={open}/></>:modal==='Profile'?<button type="button" onClick={switchMode}>{demo?'Use my workspace':'Explore demo'}</button>:<><h2>Notifications</h2><p>{rows.filter(v=>!v.code).length} submissions without source code.</p><button type="button" onClick={()=>go('My Solutions')}>Open library</button></>}</section></div>}
 </div>}
-function Feature({page,ctx,select}:{page:string,ctx:Props,select:(id:string)=>void}){return null}
+
 createRoot(document.getElementById('root')!).render(<App/>)
+
+
 
 
 
