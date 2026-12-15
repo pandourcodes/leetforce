@@ -81,7 +81,13 @@ export function Library({
 		</section>
 	);
 }
-export function Import({ save }: { save: (r: Row) => Promise<void> }) {
+export function Import({
+	save,
+	result,
+}: {
+	result: RegExpExecArray | null;
+	save: (r: Row) => Promise<void>;
+}) {
 	const [error, set] = useState("");
 	return (
 		<form
@@ -99,7 +105,14 @@ export function Import({ save }: { save: (r: Row) => Promise<void> }) {
 								.split(",")
 								.map((v) => v.trim())
 								.filter(Boolean),
-							id: crypto.randomUUID(),
+							id: result ? "lc-" + result[2] : crypto.randomUUID(),
+							url: result
+								? "https://leetcode.com/problems/" +
+									result[1] +
+									"/submissions/" +
+									result[2] +
+									"/"
+								: undefined,
 						}),
 					);
 				} catch (err) {
@@ -108,17 +121,27 @@ export function Import({ save }: { save: (r: Row) => Promise<void> }) {
 			}}
 		>
 			<h2>Import solution</h2>
+			{result && (
+				<label>
+					<input type="checkbox" required /> I own LeetCode submission #
+					{result[2]}. I will verify its time, language and verdict below.
+				</label>
+			)}
 			<p>
 				Save completed practice or finished contests only. Code stays in this
 				browser and is scanned locally.
 			</p>
 			<label>
 				Problem title
-				<input required name="title" />
+				<input
+					required
+					name="title"
+					defaultValue={result?.[1].replaceAll("-", " ")}
+				/>
 			</label>
 			<div className="actions wrap">
 				{Object.entries({
-					platform: ["LeetCode", "Codeforces", "Other"],
+					platform: result ? ["LeetCode"] : ["LeetCode", "Codeforces", "Other"],
 					language: [
 						"Python",
 						"C++",
@@ -137,7 +160,12 @@ export function Import({ save }: { save: (r: Row) => Promise<void> }) {
 						"Time limit exceeded",
 					],
 				}).map(([k, a]) => (
-					<select aria-label={k} key={k} name={k}>
+					<select
+						defaultValue={result && k === "verdict" ? "Unverified" : undefined}
+						aria-label={k}
+						key={k}
+						name={k}
+					>
 						{a.map((v) => (
 							<option key={v}>{v}</option>
 						))}

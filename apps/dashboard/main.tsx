@@ -24,6 +24,7 @@ import { seed } from "../../packages/data/demo";
 import { Overview, List, type Context } from "./Overview";
 import { Library, Import } from "./Library";
 import { features, Review, Connections, Feature } from "./features";
+import { useAuto } from "./auto";
 const nav: Record<string, typeof Settings> = {
 	Overview: LayoutDashboard,
 	"My Solutions": FolderCode,
@@ -37,18 +38,26 @@ export type Props = Context & {
 };
 function App() {
 	const [action] = useState(location.hash);
+	const [result, clearResult] = useState(() =>
+		/^#lc\/([a-z0-9-]{1,200})\/(\d{1,30})$/.exec(action),
+	);
 	const [demo, mode] = useState(
-		!["#sync", "#import"].includes(action) &&
+		!result &&
+			!["#sync", "#import"].includes(action) &&
 			localStorage.workspace !== "personal",
 	);
 	const db = demo ? sample : personal;
+	const auto = useAuto(!demo);
 	const [page, pageSet] = useState(
 			action === "#sync" ? "Settings" : "Overview",
 		),
 		[id, select] = useState(""),
-		[modal, show] = useState(action === "#import" ? "Import" : ""),
+		[modal, show] = useState(result || action === "#import" ? "Import" : ""),
 		[query, set] = useState(""),
 		[error, fail] = useState("");
+	useEffect(() => {
+		if (modal !== "Import") clearResult(null);
+	}, [modal]);
 	const [collapsed, toggle] = useState(innerWidth < 850),
 		[light, theme] = useState(localStorage.theme === "light");
 	const snapshot = useLiveQuery(
@@ -196,7 +205,13 @@ function App() {
 							onClick={() => go("Settings")}
 						>
 							<Database />
-							<span>Local only</span>
+							<span>
+								{!demo && auto.handle
+									? auto.status.includes("Retrying")
+										? "Sync error"
+										: "Auto · " + auto.handle
+									: "Local only"}
+							</span>
 						</button>
 						<button
 							type="button"
@@ -253,7 +268,7 @@ function App() {
 									{demo ? "Use my workspace" : "Explore demo"}
 								</button>
 							</section>
-							{!demo && <Connections {...ctx} />}
+							{!demo && <Connections {...ctx} auto={auto} />}
 							<section className="card">
 								<h2>Data controls</h2>
 								<p>
@@ -299,6 +314,8 @@ function App() {
 												if (
 													confirm("Delete all personal data from this browser?")
 												) {
+													auto.configure("");
+													localStorage.removeItem("lcImport");
 													await personal.delete();
 													for (const k of ["workspace", "theme", "sync", "cf"])
 														localStorage.removeItem(k);
@@ -410,7 +427,12 @@ function App() {
 							<>
 								{demo && <p>Saving to your personal workspace.</p>}
 								<Import
+									result={result}
 									save={async (v) => {
+										if (result && (await personal.rows.get(v.id)))
+											throw Error(
+												"Submission already saved. Open it in My Solutions.",
+											);
 										await personal.rows.add(v);
 										if (demo) switchMode();
 										open(v);

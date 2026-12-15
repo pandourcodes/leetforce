@@ -24,11 +24,11 @@ Open [the dashboard](http://localhost:5173) in a normal browser window. Keep the
 
 ## Optional platform imports
 
-Use Settings in the personal workspace. Enter your own Codeforces handle and click Sync history. This contacts [user.status](https://codeforces.com/apiHelp/methods#user.status) via local Node middleware. History includes failed submissions. Cancel retains completed pages. Retry from the beginning to merge updates. Source is optional. Attach code manually if inaccessible.
+Use Settings in the personal workspace. Enter your own Codeforces handle and click Enable auto-sync. It checks now and every minute while the personal dashboard is running, including outside Settings. Browser sleep and background throttling may delay checks. Stop auto-sync or disconnect to stop polling. Sync history performs a full one-time refresh. This contacts [user.status](https://codeforces.com/apiHelp/methods#user.status) via local Node middleware. History includes failed submissions. Cancel retains completed pages. Retry from the beginning to merge updates. Source is optional. Attach code manually if inaccessible.
 
 For your own signed request only, copy .env.example to .env, fill CF_KEY and CF_SECRET using your Codeforces API credentials, restart and select the source option. Never put secrets in the UI, repository, backups or VITE_ variables. See [API authentication](https://codeforces.com/apiHelp). Disconnect clears the remembered handle and status. Remove credentials from .env separately and restart. Signed retrieval and response fields require real-account verification.
 
-[LeetCode terms](https://leetcode.com/terms/) prohibit scraping. Paste your solution and metadata manually or restore a CodeAmazing backup. The optional extension reads no tabs or cookies. In Chrome open chrome://extensions, enable developer mode, choose Load unpacked and select apps/extension. Its popup opens the local dashboard or a specific import screen. The dashboard must be running on port 5173.
+[LeetCode terms](https://leetcode.com/terms/) prohibit scraping. Paste your solution and metadata manually or restore a CodeAmazing backup. The optional extension can collect result links when you enable LeetCode access. It saves only matching URL slugs, submission IDs and observation times locally, without cookies or page content. Old and shared links can appear. Open a queued item to confirm ownership, fill in code and verify metadata. Disable in the popup to clear its queue. In Chrome open chrome://extensions, enable developer mode, choose Load unpacked and select apps/extension. Its popup opens the local dashboard or a specific import screen. The dashboard must be running on port 5173.
 
 ## Optional local model
 
@@ -48,3 +48,4 @@ npm.cmd run e2e
 Build runs strict TypeScript checks before Vite. Playwright uses installed Microsoft Edge with an isolated temporary profile and a separate local server on port 5198. For a local build preview run npx.cmd vite preview. Static hosting alone lacks the Node routes. Do not expose this development server to the internet.
 
 See [project status](PROJECT_STATUS.md) for limitations and [architecture](ARCHITECTURE.md) for component responsibilities.
+

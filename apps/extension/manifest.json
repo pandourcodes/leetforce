@@ -1,6 +1,9 @@
 {
 	"manifest_version": 3,
 	"name": "CodeAmazing",
-	"version": "0.1.0",
+	"version": "0.2.0",
+	"permissions": ["storage"],
+	"optional_host_permissions": ["https://leetcode.com/*"],
+	"background": { "service_worker": "worker.js" },
 	"action": { "default_popup": "popup.html" }
 }

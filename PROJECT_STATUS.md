@@ -1,7 +1,7 @@
 # Phase 1
 Dashboard, isolated demo, local solution library, backup, restore and manual import implemented in apps/dashboard and packages/data. Run npm run dev, npm test, npm run build and npm run e2e. Edge persistence and mobile width passed.
 ## Phase 2
-Codeforces adapter, local API middleware, settings sync and permission-free extension launcher. Signed sources unverified. LeetCode manual only. No automatic sync.
+Codeforces adapter, local API middleware, settings sync and extension launcher. Signed sources unverified. LeetCode manual only. Opt-in minute polling now runs while the personal dashboard is open. LeetCode result links can be queued in Chrome with optional site access. No LeetCode account feed.
 ## Phase 3
 Local pattern hints, Monaco comparison and optional structured Ollama review. No remote AI. Five unit tests passed. Live model untested.
 ## Phase 4
@@ -34,3 +34,4 @@ Lint finished with CSS specificity warnings and template string suggestions. Vit
 ### Next work
 
 Verify authorized source field names and pagination against a real account. Test the popup in Chrome and the optional model against a small completed solution. Expand question variety beyond one fixed question per supported topic, add missing visualizers and improve heuristic coverage. Add performance tests for large libraries, keyboard and accessibility checks, and broader mobile coverage. There is no full static program analysis, automatic contest detection, background sync, token accounting, persistent chat or advanced provider management yet.
+

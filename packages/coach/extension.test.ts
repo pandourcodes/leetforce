@@ -1,9 +1,12 @@
 import { expect, it } from "vitest";
 import manifest from "../../apps/extension/manifest.json";
 import { topics } from "./topics";
-it("requests no browsing permissions", () => {
+it("requires only local storage and limits optional access to LeetCode", () => {
 	expect(manifest.manifest_version).toBe(3);
-	expect(manifest).not.toHaveProperty("permissions");
+	expect(manifest.permissions).toEqual(["storage"]);
+	expect(manifest.optional_host_permissions).toEqual([
+		"https://leetcode.com/*",
+	]);
 	expect(manifest).not.toHaveProperty("host_permissions");
 });
 it("has three distinct answer choices and an explanation in every quiz item", () => {

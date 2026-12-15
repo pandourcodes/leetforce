@@ -17,13 +17,11 @@ test("restore, export and delete personal records", async ({ page }) => {
 			},
 		],
 	};
-	await page
-		.locator("input[type=file]")
-		.setInputFiles({
-			name: "backup.json",
-			mimeType: "application/json",
-			buffer: Buffer.from(JSON.stringify(data)),
-		});
+	await page.locator("input[type=file]").setInputFiles({
+		name: "backup.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(JSON.stringify(data)),
+	});
 	await expect(page.getByText("Restored example")).toBeVisible();
 	await page.locator("nav").getByText("Settings").click();
 	const download = page.waitForEvent("download");

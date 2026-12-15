@@ -1,7 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import type { Props } from "./main";
 import { adapt, merge, request } from "../../packages/data/platform";
-export function Connections({ db, add }: Props) {
+import type { useAuto } from "./auto";
+export function Connections({
+	db,
+	add,
+	auto,
+}: Props & { auto: ReturnType<typeof useAuto> }) {
 	const [handle, set] = useState(localStorage.cf || ""),
 		[sources, check] = useState(false),
 		[status, report] = useState(localStorage.sync || ""),
@@ -88,6 +93,7 @@ export function Connections({ db, add }: Props) {
 						<button
 							type="button"
 							onClick={() => {
+								auto.configure("");
 								localStorage.removeItem("cf");
 								localStorage.removeItem("sync");
 								set("");
@@ -101,10 +107,44 @@ export function Connections({ db, add }: Props) {
 				)}
 			</div>
 			<p role="status">{status}</p>
+			<p>
+				Auto-sync imports history, then checks for new submissions every minute
+				while your personal dashboard is open. It resumes on reopening. The
+				source option above applies when you enable it.
+			</p>
+			{auto.handle ? (
+				<>
+					<p>
+						Watching {auto.handle} · {auto.status}
+					</p>
+					<button
+						type="button"
+						className="secondary"
+						onClick={() => auto.configure("")}
+					>
+						Stop auto-sync
+					</button>
+				</>
+			) : (
+				<button
+					type="button"
+					className="primary"
+					disabled={busy || !handle.trim()}
+					onClick={() => {
+						localStorage.cf = handle.trim();
+						auto.configure(handle.trim(), sources);
+					}}
+				>
+					Enable auto-sync
+				</button>
+			)}
 			<h2>LeetCode</h2>
 			<p>
-				Paste your own solution or restore an exported CodeAmazing backup below.
-				This app never reads your login session.
+				Load apps/extension in Chrome and enable result links in its popup. When
+				a submission URL opens, the extension saves the link locally. Open it
+				from the popup to verify ownership and paste code. LeetCode account
+				history and verdicts are not fetched. This app never reads your login
+				session.
 			</p>
 			<button type="button" className="secondary" onClick={add}>
 				Paste solution
