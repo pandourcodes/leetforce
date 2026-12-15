@@ -8,6 +8,9 @@ Local pattern hints, Monaco comparison and optional structured Ollama review. No
 Typed traces and interactive playback for eleven templates, concept quiz bank with answer history. More modes and data structures remain.
 ## Phase 5
 Evidence-linked pattern and risk summaries, React Flow map and roadmap based on tags, misses and goals. Evidence views sample matching rows.
+## Phase 6
+Selected-solution Ollama tutoring, interview prompts and self-review, rolling 7/30-day reports with export. No billing or premium gating.
+
 
 
 
