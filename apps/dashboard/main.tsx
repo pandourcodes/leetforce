@@ -12,13 +12,14 @@ import {features,Review,Connections} from './features'
 const nav:Record<string,typeof Settings>={Overview:LayoutDashboard,'My Solutions':FolderCode,...features,Settings}
 export type Props=Context&{db:typeof personal,r?:Row,update:(patch:Partial<Row>)=>void}
 function App(){
-const [demo,mode]=useState(localStorage.workspace!=='personal')
+const [action]=useState(location.hash)
+const [demo,mode]=useState(!['#sync','#import'].includes(action)&&localStorage.workspace!=='personal')
 const db=demo?sample:personal
-const [page,pageSet]=useState('Overview'),[id,select]=useState(''),[modal,show]=useState(''),[query,set]=useState(''),[error,fail]=useState('')
+const [page,pageSet]=useState(action==='#sync'?'Settings':'Overview'),[id,select]=useState(''),[modal,show]=useState(action==='#import'?'Import':''),[query,set]=useState(''),[error,fail]=useState('')
 const [collapsed,toggle]=useState(innerWidth<850),[light,theme]=useState(localStorage.theme==='light')
 const rows=useLiveQuery(()=>db.rows.orderBy('date').reverse().toArray(),[db])
 const attempts=useLiveQuery(()=>db.attempts.orderBy('date').reverse().toArray(),[db])
-useEffect(()=>{if(demo)seed().catch(e=>fail(String(e)))
+useEffect(()=>{if(!demo)localStorage.workspace='personal';if(location.hash)history.replaceState(null,'',location.pathname);if(demo)seed().catch(e=>fail(String(e)))
 function shortcut(e:KeyboardEvent){if(e.key==='Escape')show('');if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();show('Search')}}
 function report(e:PromiseRejectionEvent){fail(String(e.reason))}
 window.addEventListener('keydown',shortcut);window.addEventListener('unhandledrejection',report)
@@ -51,6 +52,9 @@ return <div className={(light?'light ':'')+(collapsed?'closed':'')}>
 </div>}
 function Feature({page,ctx,select}:{page:string,ctx:Props,select:(id:string)=>void}){return null}
 createRoot(document.getElementById('root')!).render(<App/>)
+
+
+
 
 
 

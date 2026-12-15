@@ -1,2 +1,5 @@
 # Phase 1
-Dashboard, isolated demo, local solution library, backup, restore and manual import implemented in apps/dashboard and packages/data. Run npm run dev, npm test, npm run build and npm run e2e. Platform imports next.
+Dashboard, isolated demo, local solution library, backup, restore and manual import implemented in apps/dashboard and packages/data. Run npm run dev, npm test, npm run build and npm run e2e. Edge persistence and mobile width passed.
+## Phase 2
+Codeforces adapter, local API middleware, settings sync and permission-free extension launcher. Signed sources unverified. LeetCode manual only. No automatic sync.
+
