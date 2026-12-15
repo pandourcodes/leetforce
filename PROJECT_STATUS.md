@@ -4,5 +4,8 @@ Dashboard, isolated demo, local solution library, backup, restore and manual imp
 Codeforces adapter, local API middleware, settings sync and permission-free extension launcher. Signed sources unverified. LeetCode manual only. No automatic sync.
 ## Phase 3
 Local pattern hints, Monaco comparison and optional structured Ollama review. No remote AI. Five unit tests passed. Live model untested.
+## Phase 4
+Typed traces and interactive playback for eleven templates, concept quiz bank with answer history. More modes and data structures remain.
+
 
 
