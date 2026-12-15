@@ -1,1 +1,5 @@
-{"name":"@codeamazing/coach","private":true,"type":"module"}
+{
+	"name": "@codeamazing/coach",
+	"private": true,
+	"type": "module"
+}

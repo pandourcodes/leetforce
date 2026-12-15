@@ -1,1 +1,5 @@
-{"name":"@codeamazing/traces","private":true,"type":"module"}
+{
+	"name": "@codeamazing/traces",
+	"private": true,
+	"type": "module"
+}
