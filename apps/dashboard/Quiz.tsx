@@ -26,3 +26,5 @@ return <section className="card"><h2>{total?'Result · '+score+' / '+total:'Pers
 {!pool.size&&<p>No matching questions. Import accepted code with a supported concept or broaden filters.</p>}
 <h2>Recent answers</h2>{attempts.slice(0,10).map(a=><p key={a.id}>{a.topic} · {a.correct?'Correct':'Missed'} · {new Date(a.date).toLocaleString()}</p>)}</section>}
 
+
+

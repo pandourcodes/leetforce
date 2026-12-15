@@ -21,3 +21,5 @@ return <section className="card"><h2>Algorithm playground</h2><p>Explore pseudoc
 {mode.includes('search')&&<p>Comparisons · Linear {trace('Linear search',values,target).length-1} · Binary {trace('Binary search',values,target).length-1<0?'requires sorted input':trace('Binary search',values,target).length-1}</p>}</>}
 </section>}
 
+
+

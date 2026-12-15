@@ -6,6 +6,9 @@ Codeforces adapter, local API middleware, settings sync and permission-free exte
 Local pattern hints, Monaco comparison and optional structured Ollama review. No remote AI. Five unit tests passed. Live model untested.
 ## Phase 4
 Typed traces and interactive playback for eleven templates, concept quiz bank with answer history. More modes and data structures remain.
+## Phase 5
+Evidence-linked pattern and risk summaries, React Flow map and roadmap based on tags, misses and goals. Evidence views sample matching rows.
+
 
 
 
