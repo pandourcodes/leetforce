@@ -33,9 +33,12 @@ export function useAuto(enabled: boolean) {
 						if (!lock || signal.aborted) return;
 						report("Checking " + handle + "…");
 						let added = 0;
+						const publicOnly =
+							sources &&
+							!(await (await fetch("/cf-ready", { signal })).json()).ready;
 						for (let from = 1; ; from += 100) {
 							const page: unknown[] = await request(
-								{ handle, sources, from },
+								{ handle, sources: sources && !publicOnly, from },
 								signal,
 							);
 							const rows = page.map(adapt);
@@ -66,7 +69,11 @@ export function useAuto(enabled: boolean) {
 							handle +
 								" · " +
 								added +
-								" new · checked " +
+								" new · " +
+								(publicOnly
+									? "Source credentials missing, public history only · "
+									: "") +
+								"checked " +
 								new Date().toLocaleTimeString(),
 						);
 					},
@@ -85,6 +92,7 @@ export function useAuto(enabled: boolean) {
 	}, [config, enabled]);
 	return {
 		configure,
+		sources: config ? Boolean(JSON.parse(config).sources) : false,
 		status,
 		handle: config ? (JSON.parse(config).handle as string) : "",
 	};

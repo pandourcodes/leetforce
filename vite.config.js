@@ -13,7 +13,7 @@ async function history({ handle, from, sources }, env) {
 	if (sources) {
 		if (!env.CF_KEY || !env.CF_SECRET)
 			throw Error(
-				"Set CF_KEY and CF_SECRET in .env and restart to import your own source.",
+				"Source import needs CF_KEY and CF_SECRET in .env.local. Restart the local server after saving.",
 			);
 		params.set("apiKey", env.CF_KEY);
 		params.set("time", String(Math.floor(Date.now() / 1000)));
@@ -35,15 +35,36 @@ async function history({ handle, from, sources }, env) {
 	if (!response.headers.get("content-type")?.includes("json"))
 		throw Error("Codeforces unavailable. Try later.");
 	const data = await response.json();
-	if (data.status !== "OK")
+	if (data.status !== "OK") {
+		const reason = String(data.comment || "");
+		if (/limit exceeded/i.test(reason))
+			throw Error("Codeforces rate limit reached. Retry in a few seconds.");
+		if (/signature|apiSig|apiKey|api key|authorization/i.test(reason))
+			throw Error(
+				"Codeforces rejected authentication. Verify both API values in .env.local and your computer clock.",
+			);
+		if (/source|own account/i.test(reason))
+			throw Error(
+				"Source access denied. Use the handle that owns the configured API key.",
+			);
 		throw Error(
 			"Codeforces declined this request. Check handle, API settings and rate limits.",
 		);
+	}
 	return data.result;
 }
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
 	function setup(server) {
+		server.middlewares.use("/cf-ready", (_req, res) => {
+			res.setHeader("Cache-Control", "no-store");
+			res.setHeader("Content-Type", "application/json");
+			res.end(
+				JSON.stringify({
+					ready: Boolean(env.CF_KEY?.trim() && env.CF_SECRET?.trim()),
+				}),
+			);
+		});
 		server.middlewares.use("/coach-api", async (req, res) => {
 			res.setHeader("Content-Type", "application/json");
 			if (

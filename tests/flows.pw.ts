@@ -64,7 +64,7 @@ test("sync retry, deduplication, disconnect and failures", async ({ page }) => {
 	);
 	await page.goto("/#sync");
 	await page.getByPlaceholder("Your Codeforces handle").fill("example");
-	const sync = () => page.getByText("Sync history").click();
+	const sync = () => page.getByRole("button",{name:"Sync history"}).click();
 	await sync();
 	await expect(page.getByText(/Offline/)).toBeVisible();
 	await sync();
@@ -74,3 +74,4 @@ test("sync retry, deduplication, disconnect and failures", async ({ page }) => {
 	await page.locator("nav").getByText("My Solutions").click();
 	await expect(page.getByText("Sample CF")).toHaveCount(1);
 });
+
