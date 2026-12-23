@@ -134,20 +134,7 @@ function App() {
 				<nav>
 					{Object.entries(nav).map(([name, Icon], i) => (
 						<React.Fragment key={name}>
-							{[0, 3, 8, 10].includes(i) && name !== "Settings" && (
-								<small>
-									{
-										(
-											{
-												0: "Workspace",
-												3: "Learning",
-												8: "Practice",
-												10: "Insights",
-											} as Record<number, string>
-										)[i]
-									}
-								</small>
-							)}
+							{i === 0 && <small>Workspace</small>}
 							<button
 								type="button"
 								title={name}
@@ -272,7 +259,7 @@ function App() {
 							<section className="card">
 								<h2>Data controls</h2>
 								<p>
-									Backups include source code and quiz history. Restore merges
+									Backups include source code and saved history. Restore merges
 									records and replaces matching IDs.
 								</p>
 								<div className="actions wrap">
@@ -388,7 +375,9 @@ function App() {
 							<button
 								type="button"
 								onClick={async () => {
-									if (confirm("Delete this version and its quiz history?")) {
+									if (
+										confirm("Delete this version and its associated records?")
+									) {
 										await db.transaction(
 											"rw",
 											db.rows,
@@ -408,7 +397,7 @@ function App() {
 							</button>
 						</section>
 					) : (
-						<Feature page={page} ctx={ctx} select={select} />
+						<Feature page={page} ctx={ctx} />
 					)}
 				</article>
 			</main>

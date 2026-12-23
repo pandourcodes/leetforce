@@ -1,6 +1,7 @@
+import { solved } from "../../packages/data/stats";
 import { useState } from "react";
 import { type Context, List } from "./Overview";
-import { classify, submission, type Row, day } from "../../packages/data";
+import { submission, type Row, day } from "../../packages/data";
 export function Library({
 	rows,
 	open,
@@ -9,18 +10,17 @@ export function Library({
 	set,
 }: Context & { query: string; set: (q: string) => void }) {
 	const [filters, change] = useState<Record<string, string>>({});
+	const [unique, dedupe] = useState(false);
 	const [cards, toggle] = useState(false);
 	const fields: Record<string, (r: Row) => string[]> = {
 		Platform: (r) => [r.platform],
 		Language: (r) => [r.language],
 		Difficulty: (r) => [r.difficulty],
-		Concept: (r) => classify(r.code),
-		Status: (r) => [
-			r.review ? "Reviewed" : r.code ? "Scanned" : "Metadata only",
-		],
+		Topic: (r) => r.tags,
+		Verdict: (r) => [r.verdict],
 		Favorites: (r) => (r.favorite ? ["Starred"] : []),
 	};
-	const visible = rows.filter(
+	const filtered = rows.filter(
 		(r) =>
 			[r.title, r.code, r.notes, ...r.tags]
 				.join(" ")
@@ -31,13 +31,16 @@ export function Library({
 			) &&
 			(!filters.date || day(new Date(r.date)) >= filters.date),
 	);
+	const visible = unique ? solved(filtered) : filtered;
 	if (filters.order === "Oldest") visible.reverse();
 	if (filters.order === "Title")
 		visible.sort((a, b) => a.title.localeCompare(b.title));
 	return (
 		<section className="card">
 			<div className="flex">
-				<h2>{visible.length} submissions</h2>
+				<h2>
+					{visible.length} {unique ? "solved problems" : "submissions"}
+				</h2>
 				<button type="button" className="primary" onClick={add}>
 					Import solution
 				</button>
@@ -48,6 +51,14 @@ export function Library({
 				onChange={(e) => set(e.target.value)}
 			/>
 			<div className="actions wrap">
+				<label>
+					<input
+						type="checkbox"
+						checked={unique}
+						onChange={(e) => dedupe(e.target.checked)}
+					/>{" "}
+					Unique solves
+				</label>
 				{Object.entries({ ...fields, order: () => ["Oldest", "Title"] }).map(
 					([k, f]) => (
 						<select

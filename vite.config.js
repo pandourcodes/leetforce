@@ -1,5 +1,4 @@
 import { defineConfig, loadEnv } from "vite";
-import { generate } from "./local-model.js";
 import react from "@vitejs/plugin-react";
 import { createHash, randomBytes } from "node:crypto";
 let next = 0;
@@ -84,10 +83,7 @@ export default defineConfig(({ mode }) => {
 					if (body.length > 300000) throw Error("Input too large");
 				}
 				const input = JSON.parse(body);
-				const value =
-					input.action === "coach"
-						? await generate(input, env)
-						: await history(input, env);
+				const value = await history(input, env);
 				res.end(JSON.stringify(value));
 			} catch (e) {
 				res.statusCode = 400;
@@ -99,7 +95,7 @@ export default defineConfig(({ mode }) => {
 		plugins: [
 			react(),
 			{
-				name: "local-coach",
+				name: "local-history",
 				configureServer: setup,
 				configurePreviewServer: setup,
 			},

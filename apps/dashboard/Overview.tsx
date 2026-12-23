@@ -2,24 +2,20 @@ import { useState } from "react";
 import {
 	CheckCheck,
 	Files,
-	ScanLine,
-	Target,
+	CalendarDays,
+	Tags,
 	Plus,
 	ArrowRight,
 	Activity,
-	Dna,
+	Layers,
+	Trophy,
 	CodeXml,
 	ChartNoAxesColumn,
 	ChevronRight,
 } from "lucide-react";
-import {
-	classify,
-	day,
-	key,
-	tally,
-	type Row,
-	type Attempt,
-} from "../../packages/data";
+import { day, tally, type Row, type Attempt } from "../../packages/data";
+import { Awards } from "./Progress";
+import { summarize } from "../../packages/data/stats";
 import { Peak } from "./Peak";
 export type Context = {
 	rows: Row[];
@@ -47,7 +43,7 @@ export function List({ rows, open }: Pick<Context, "rows" | "open">) {
 							{r.title}
 						</strong>
 						<small>
-							{r.platform} · {r.language}
+							{r.platform} · {r.language} · {r.verdict}
 						</small>
 					</span>
 					<span className={"badge " + r.difficulty}>
@@ -88,7 +84,7 @@ export function Bars({
 				>
 					<span className="flex">
 						{v}
-						<span className="muted">{n} uses</span>
+						<span className="muted">{n}</span>
 					</span>
 					<div>
 						<i
@@ -110,18 +106,14 @@ export function Bars({
 		</>
 	);
 }
-export function Overview({ rows, attempts, go, open, add }: Context) {
+export function Overview({ rows, go, open, add }: Context) {
 	const [weeks, set] = useState(26);
-	const solved = rows.filter((r) => r.verdict === "Accepted");
+	const summary = summarize(rows);
 	const stats = [
-		new Set(solved.map(key)).size,
+		summary.problems.length,
 		rows.length,
-		rows.filter((r) => r.code).length,
-		attempts.length
-			? Math.round(
-					(attempts.filter((a) => a.correct).length / attempts.length) * 100,
-				) + "%"
-			: "—",
+		summary.days,
+		new Set(summary.tags).size,
 	];
 	const activity = new Map(tally(rows.map((r) => day(new Date(r.date)))));
 	const dates = Array.from({ length: weeks * 7 }, (_, i) => {
@@ -129,9 +121,7 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 		d.setDate(d.getDate() - d.getDay() - (weeks - 1) * 7 + i);
 		return d;
 	});
-	const concepts = rows.flatMap((r) =>
-		classify(r.code).filter((v) => !["Iteration", "Indexing"].includes(v)),
-	);
+	const concepts = summary.tags;
 	const top = tally(concepts)
 		.slice(0, 4)
 		.map(([v]) => v);
@@ -141,9 +131,9 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 				<Peak />
 				<div>
 					<h1>
-						Become a better programmer<span>.</span>
+						Your coding progress<span>.</span>
 					</h1>
-					<p>Don’t just solve. Understand.</p>
+					<p>Track solved problems and compare profiles.</p>
 					<div className="actions">
 						<button type="button" className="primary" onClick={add}>
 							<Plus />
@@ -152,26 +142,26 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 						<button
 							type="button"
 							className="secondary"
-							onClick={() => go("Quiz Lab")}
+							onClick={() => go("Compare")}
 						>
-							Start quiz <ArrowRight />
+							Compare <ArrowRight />
 						</button>
 					</div>
 				</div>
 			</section>
 			<div className="stats">
-				{[CheckCheck, Files, ScanLine, Target].map((Icon, i) => {
+				{[CheckCheck, Files, CalendarDays, Tags].map((Icon, i) => {
 					const bins = Array.from({ length: 14 }, (_, j) => {
 						const d = day(new Date(Date.now() - (13 - j) * 86400000));
-						return i === 3
-							? attempts.filter((a) => a.correct && day(new Date(a.date)) === d)
-									.length
-							: (i === 0
-									? solved
-									: i === 2
-										? rows.filter((r) => r.code)
-										: rows
-								).filter((r) => day(new Date(r.date)) === d).length;
+						const daily = summarize(
+							rows.filter((r) => day(new Date(r.date)) === d),
+						);
+						return [
+							daily.problems.length,
+							daily.metrics.Submissions,
+							daily.days,
+							new Set(daily.tags).size,
+						][i];
 					});
 					return (
 						<button
@@ -180,7 +170,7 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 							className="card stat"
 							style={{ color: ["#a78bff", "#60abff", "#40d7aa", "#ffc15e"][i] }}
 							onClick={() =>
-								go(["My Solutions", "My Solutions", "Analysis", "Quiz Lab"][i])
+								go(["My Solutions", "My Solutions", "Progress", "Progress"][i])
 							}
 						>
 							<div className="actions">
@@ -189,8 +179,8 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 									[
 										"Problems solved",
 										"Submissions",
-										"Code scanned",
-										"Quiz accuracy",
+										"Active days",
+										"Topics solved",
 									][i]
 								}
 							</div>
@@ -279,49 +269,35 @@ export function Overview({ rows, attempts, go, open, add }: Context) {
 				<section className="card">
 					<div className="flex">
 						<h2>
-							<Dna />
-							Programming DNA
+							<Layers />
+							Top topics
 						</h2>
 						<button
 							type="button"
-							aria-label="View DNA"
-							onClick={() => go("Programming DNA")}
+							aria-label="View progress"
+							onClick={() => go("Progress")}
 						>
 							<ArrowRight />
 						</button>
 					</div>
 					<Bars
 						values={concepts.filter((c) => top.includes(c))}
-						select={() => go("Programming DNA")}
+						select={() => go("Progress")}
 					/>
 				</section>
 			</div>
-			{top.length > 0 && (
-				<section className="card insight">
-					<div className="flex">
-						<h2>
-							<Dna />
-							Coach insight
-						</h2>
-						<button
-							type="button"
-							className="link"
-							onClick={() => go("Learning Roadmap")}
-						>
-							Roadmap <ArrowRight />
-						</button>
-					</div>
-					<p>
-						{top[0]} appears in {concepts.filter((v) => v === top[0]).length}{" "}
-						local code scans.{" "}
-						{attempts.some((v) => !v.correct)
-							? "Your latest missed question covered " +
-								attempts.find((v) => !v.correct)?.topic +
-								". Try explaining that concept with a small example."
-							: "Try explaining how this pattern handles the smallest valid input."}
-					</p>
-				</section>
-			)}
+			<section className="card">
+				<div className="flex">
+					<h2>
+						<Trophy />
+						Achievements
+					</h2>
+					<button type="button" className="link" onClick={() => go("Progress")}>
+						All milestones <ArrowRight />
+					</button>
+				</div>
+				<Awards rows={rows} compact />
+			</section>
 			<section className="card">
 				<div className="flex">
 					<h2>Recent submissions</h2>

@@ -1,3 +1,9 @@
+# Current release · problem tracker
+
+Overview, My Solutions, Progress, Compare and Settings replace the original learning app. Learning tools, tutor, interview practice and the model backend have been retired. Reports now live in Progress. Profile comparison uses public Codeforces history or user-shared metadata files. Direct LeetCode lookup remains unavailable. Signed sources and live comparisons need real account verification. See README for setup.
+
+## Historical development log (superseded)
+
 # Phase 1
 Dashboard, isolated demo, local solution library, backup, restore and manual import implemented in apps/dashboard and packages/data. Run npm run dev, npm test, npm run build and npm run e2e. Edge persistence and mobile width passed.
 ## Phase 2

@@ -1,8 +1,8 @@
 # CodeAmazing
 
-Don’t just solve. Understand.
+Track solves and compare coding histories.
 
-A local coding journal and practice coach. No subscription, hosted database, cloud AI key or payment details are needed. Use completed practice problems and finished contests only.
+A local programming problem tracker. No subscription, hosted database, cloud AI key or payment details are needed. Use completed practice problems and finished contests only.
 
 ## Start on Windows
 
@@ -19,7 +19,7 @@ Open [the dashboard](http://localhost:5173) in a normal browser window. Keep the
 1. Explore the labeled sample workspace. Eight problems have multiple simulated submission versions.
 2. Choose **Use my workspace** for an empty personal library. **Import solution** always saves to your personal workspace.
 3. Paste your own code, set the correct verdict and date, and save. Open a submission to add notes or a favorite. Saving another solution under the same manual platform and title creates another version.
-4. Use **Analysis** for local code hints, **Visualizer** for algorithm templates and **Quiz Lab** for concept practice. Ctrl+K searches submissions.
+4. Choose Unique solves in My Solutions to hide repeats. Progress shows milestones, period reports and clickable topic, language, platform and difficulty breakdowns. Ctrl+K searches submissions.
 5. Use **Settings → Export JSON** regularly. Treat backups as private plain text. Restore merges CodeAmazing records, replacing matching IDs. Deletion removes the personal database on this origin. Copies on disk, the demo and server configuration remain separate.
 
 ## Optional platform imports
@@ -30,11 +30,13 @@ For your own signed request only, create or open .env.local, fill CF_KEY and CF_
 
 [LeetCode terms](https://leetcode.com/terms/) prohibit scraping. Paste your solution and metadata manually or restore a CodeAmazing backup. The optional extension can collect result links when you enable LeetCode access. It saves only matching URL slugs, submission IDs and observation times locally, without cookies or page content. Old and shared links can appear. Open a queued item to confirm ownership, fill in code and verify metadata. Disable in the popup to clear its queue. In Chrome open chrome://extensions, enable developer mode, choose Load unpacked and select apps/extension. Its popup opens the local dashboard or a specific import screen. The dashboard must be running on port 5173.
 
-## Optional local model
+## Compare
 
-The core app works without a model. For conversational coaching, interview feedback or generative reviews, run your own local Ollama instance on 127.0.0.1 port 11434 with a locally installed model that supports structured output. Set OLLAMA_MODEL in .env to its exact installed name. Use local models only and turn off cloud access in your model service. Restart the app. LOCAL_REQUEST_LIMIT defaults to 20 calls per server process. No external paid provider is configured. Model downloads, memory use and power use depend on your machine.
+Enter two Codeforces handles for public histories, or leave your handle blank to use the Codeforces entries saved in this browser. Public lookups take a few seconds per 100 submissions. No source access or API credentials are required. Use real handles in both fields when exploring demo mode.
 
-Approve each generation in the app. Only the selected solution and relevant prompt context go to the configured instance. Reviews can be inaccurate. Inspect proposed changes before using them. CodeAmazing does not run code or validate answers on judge platforms.
+To compare multiple platforms, use Compare across platforms with a file. Each person can download a stats file and share it directly. The file contains submission metadata including titles, verdicts and timestamps. Keep full backups private because they contain code and notes. LeetCode comparisons use saved entries only.
+
+A solve is an accepted problem, deduplicated by platform and problem identifier or title. Repeated solves use the latest accepted version in the selected interval. Manual records without IDs may not match synchronized records with IDs. Active days count all submissions. Milestones are local to CodeAmazing.
 
 ## Verification
 

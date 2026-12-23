@@ -8,17 +8,10 @@ apps/extension is a Manifest V3 launcher. Its links carry #sync, #import or a va
 
 ## Records
 
-packages/data owns Zod validation, Dexie schema version 1, demo generation and the Codeforces adapter. Demo and personal IndexedDB databases are separate. Submissions are versions, grouped by platform and problem identifier or normalized title. Each contains metadata, code, notes and optional serialized analysis. Attempts reference submission IDs. Charts, roadmap and graph are derived in memory. Storage is limited by browser quota. Large libraries will need incremental indexes and pagination.
+packages/data owns Zod validation, Dexie schema version 1, demo generation and the Codeforces adapter. Demo and personal IndexedDB databases are separate. Submissions are versions, grouped by platform and problem identifier or normalized title. Each contains metadata, code, notes and optional serialized analysis. Attempts reference submission IDs. Charts, milestones and comparison metrics are derived in memory. Storage is limited by browser quota. Large libraries will need incremental indexes and pagination.
 
 Platform sync uses 100-record pages and a delay above two seconds. Page transactions merge stable IDs, retaining notes, favorites and previous source if absent. Credentials stay server-side. Manual sync and opt-in polling contact Codeforces. Auto-sync stops paging after reaching a known ID and rechecks the latest page each minute. No LeetCode scraping or credential handling is present.
 
-## Cost and safety
+## Progress and comparison
 
-Regular expressions classify syntax locally and can produce false positives. Problem tags stay separate. packages/traces emits deterministic snapshots from bounded numeric arrays. No submitted or generated code is executed. Monaco and React Flow are lazy-loaded. The app uses CSS and local SVG charts, React state and Dexie subscriptions without another state or charting dependency.
-
-packages/coach contains a static concept bank, line hints, response validation and in-flight SHA-256 request deduplication. local-model.js accepts bounded prompts, applies an in-memory per-process request ceiling and calls only the loopback Ollama endpoint. Responses are schema checked and rendered as text. Model text is untrusted. Matching stored reviews are reused by title, language and source. Future provider changes should version persisted results and add invalidation. There is no cloud fallback.
-
-## Future work
-
-A hosted version needs authentication, access control, secure per-user credential storage, durable quotas, explicit sync consent, conflict handling and deletion propagation. Keep local data available independently of any future entitlement service. Billing, cloud storage and hosted providers are intentionally absent.
-
+packages/data/stats.ts computes metrics from accepted solutions and whitelists fields for stats sharing. Full backups retain legacy attempt records. The UI no longer uses them. Compare reads public Codeforces pages without requesting source and keeps results in component memory. Imported comparison files never enter the local library. Source viewing and version diffs use lazy-loaded Monaco. No model service runs.

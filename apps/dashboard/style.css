@@ -707,3 +707,60 @@ summary {
 .editor:fullscreen {
 	height: 100vh;
 }
+
+.awards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+	gap: 12px;
+	margin-top: 16px;
+}
+.awards > div {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	background: var(--bg);
+	padding: 16px;
+	border-radius: 12px;
+	color: var(--muted);
+}
+.awards .earned {
+	color: var(--text);
+	background: #eab14610;
+}
+.earned svg {
+	color: #efb34e;
+}
+.awards small {
+	display: block;
+	margin-top: 5px;
+}
+.compareForm {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+.compareForm label {
+	flex: 1 1 195px;
+}
+.versus {
+	display: grid;
+	grid-template-columns: 1.3fr 1fr 1fr;
+	gap: 12px;
+	padding: 13px 0;
+	border-bottom: 1px solid var(--line);
+	overflow-wrap: anywhere;
+}
+.versus > :nth-child(2) {
+	color: var(--accent);
+}
+.versus > :nth-child(3) {
+	color: #489bdf;
+}
+.versus i {
+	display: block;
+	background: currentColor;
+	height: 5px;
+	border-radius: 6px;
+	margin-top: 6px;
+}

@@ -76,14 +76,5 @@ export async function seed() {
 			verdict: "Accepted",
 		});
 	});
-	await sample.restore({
-		rows,
-		attempts: rows.slice(0, 50).map((r, i) => ({
-			id: r.id,
-			source: r.id,
-			date: r.date,
-			topic: r.tags[0],
-			correct: i % 6 !== 0,
-		})),
-	});
+	await sample.restore({ rows });
 }

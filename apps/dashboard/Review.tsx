@@ -1,27 +1,11 @@
 import { lazy, Suspense, useState } from "react";
 import type { Props } from "./main";
-import { classify, key, risks, type Row } from "../../packages/data";
-import { coach, decode, explain } from "../../packages/coach";
+import { key, type Row } from "../../packages/data";
 const Code = lazy(() => import("./Editor"));
-export function Review({ r, update, rows, go }: Props & { r: Row }) {
+export function Review({ r, update, rows }: Props & { r: Row }) {
 	const [message, set] = useState(""),
-		[busy, lock] = useState(false),
 		[compare, pick] = useState("");
-	const cached =
-		decode(r.review) ||
-		decode(
-			rows.find(
-				(v) =>
-					v.review &&
-					v.code === r.code &&
-					v.title === r.title &&
-					v.language === r.language,
-			)?.review,
-		);
 	const options = [
-		["Minimal changes", cached?.minimal],
-		["Improved", cached?.improved],
-		["Alternative", cached?.alternative],
 		...rows
 			.filter((v) => v.id !== r.id && v.code && key(v) === key(r))
 			.map((v) => [new Date(v.date).toLocaleString(), v.code]),
@@ -64,11 +48,11 @@ export function Review({ r, update, rows, go }: Props & { r: Row }) {
 				</button>
 				{options.length > 0 && (
 					<select
-						aria-label="Approach Battle"
+						aria-label="Compare versions"
 						value={compare}
 						onChange={(e) => pick(e.target.value)}
 					>
-						<option value="">Approach Battle · Compare</option>
+						<option value="">Compare versions · Compare</option>
 						{options.map(([label], i) => (
 							<option key={label + String(i)} value={i}>
 								{label}
@@ -76,9 +60,6 @@ export function Review({ r, update, rows, go }: Props & { r: Row }) {
 						))}
 					</select>
 				)}
-				<button type="button" onClick={() => go("Quiz Lab")}>
-					Quiz Lab
-				</button>
 			</div>
 			<div className="editor">
 				<Suspense fallback={<pre>{r.code}</pre>}>
@@ -89,71 +70,7 @@ export function Review({ r, update, rows, go }: Props & { r: Row }) {
 					/>
 				</Suspense>
 			</div>
-			<p>
-				Local scan · {classify(r.code).join(", ") || "No recognized patterns"}.
-				Pattern matches can be incomplete.
-			</p>
-			{risks(r.code).map((v) => (
-				<p key={v}>Potential risk · {v}</p>
-			))}
-			<details>
-				<summary>Line guide · rule-based hints</summary>
-				{r.code.split("\n").map(
-					(s, i) =>
-						explain(s) && (
-							<p key={i + 1}>
-								{i + 1} · <code>{s}</code>
-								<br />
-								{explain(s)}
-							</p>
-						),
-				)}
-			</details>
 			<p>{message}</p>
-			{cached ? (
-				<>
-					<h2>Model review · unverified</h2>
-					<pre>
-						{[
-							cached.explanation,
-							cached.complexity,
-							cached.tradeoffs,
-							cached.walkthrough,
-						].join("\n\n")}
-					</pre>
-				</>
-			) : (
-				<button
-					type="button"
-					className="primary"
-					disabled={busy}
-					onClick={async () => {
-						if (
-							!confirm(
-								"Finished practice or contest? Send only this title, language and code to your configured Ollama instance for review?",
-							)
-						)
-							return;
-						lock(true);
-						try {
-							const review = await coach(
-								r.title,
-								r.language,
-								r.code,
-								"Review this solution",
-							);
-							update({ review: JSON.stringify(review) });
-							set("");
-						} catch (e) {
-							set(String(e));
-						} finally {
-							lock(false);
-						}
-					}}
-				>
-					{busy ? "Reviewing…" : "Review with Ollama"}
-				</button>
-			)}
 		</>
 	);
 }
