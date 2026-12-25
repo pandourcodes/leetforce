@@ -24,16 +24,11 @@ Select the platform and enter two handles. Public results require no uploads. Fo
 
 ## Optional LeetCode history
 
-Use the CSV template provided below the public results. Replace its example with one row per attempt from [your submissions](https://leetcode.com/submissions/). Dates use local time. Use the verdict Accepted or AC for successful submissions. Separate tags with a vertical bar. Include unsuccessful attempts for meaningful accuracy. Keep the header.
-
-```csv
-title,date,verdict,language,difficulty,tags
-Two Sum,2025-01-04 13:30,Accepted,Python,Easy,Array|Hash Table
-```
+Download the CSV below the public results. It contains recent attempts when available. Add missing rows using [LeetCode Practice History](https://leetcode.com/progress/) while signed in. Use separate numeric year, month, day, hour, minute and second columns in local time. Use Accepted or AC for successful submissions. Include failed attempts to calculate accuracy. Save as UTF-8 CSV. Earlier six-column CSV files are also supported.
 
 CodeAmazing stats JSON and earlier backup JSON are also supported. Imports retain submission metadata locally and never upload files. A profile name identifies a local history and does not prove ownership. Replacing previous imports requires confirmation. Use the same browser profile and local address to reopen them. Older browser entries remain in their original database.
 
-The optional Chrome extension in apps/extension can record LeetCode result URLs with your permission. It cannot verify ownership or verdicts. Confirm the date and result when logging an entry.
+The optional Chrome extension in apps/extension can record LeetCode result URLs with your permission. It cannot verify ownership or verdicts. Saved result links open on LeetCode.
 
 ## Checks
 

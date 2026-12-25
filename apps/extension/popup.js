@@ -21,7 +21,12 @@ async function refresh() {
 	if (!items.length) inbox.textContent = "Waiting for a result link…";
 	for (const { slug, id } of items) {
 		const a = document.createElement("a");
-		a.href = "http://localhost:5173/#lc/" + slug + "/" + id;
+		a.href =
+			"https://leetcode.com/problems/" +
+			encodeURIComponent(slug) +
+			"/submissions/" +
+			encodeURIComponent(id) +
+			"/";
 		a.target = "_blank";
 		a.textContent = "Review " + slug + " #" + id;
 		const dismiss = document.createElement("button");

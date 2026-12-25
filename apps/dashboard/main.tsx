@@ -15,7 +15,7 @@ import {
 import "@fontsource-variable/inter";
 import "./style.css";
 import { useLiveQuery } from "dexie-react-hooks";
-import { personal, submission } from "../../packages/data";
+import { personal } from "../../packages/data";
 import {
 	history as recent,
 	load,
@@ -26,7 +26,7 @@ import {
 	type Profile,
 } from "./profiles";
 import { StatsPanel } from "./StatsPanel";
-let linked = /^#lc\/([a-z0-9-]{1,200})\/(\d{1,30})$/.exec(location.hash);
+
 function Logo({ platform }: { platform: Platform }) {
 	return (
 		<span className={platform === "Codeforces" ? "cf" : "lc"}>
@@ -37,9 +37,7 @@ function Logo({ platform }: { platform: Platform }) {
 function App() {
 	const [light, theme] = useState(localStorage.theme === "light");
 	const [compare, mode] = useState(false),
-		[platform, choose] = useState<Platform>(
-			linked || location.hash === "#import" ? "LeetCode" : "Codeforces",
-		);
+		[platform, choose] = useState<Platform>("Codeforces");
 	const [data, show] = useState<Profile[]>([]),
 		[message, report] = useState(""),
 		[busy, lock] = useState(false);
@@ -52,7 +50,7 @@ function App() {
 			() => personal.rows.filter((r) => r.platform === "LeetCode").count(),
 			[],
 		) || 0;
-	const [entry, enter] = useState(!!linked || location.hash === "#import");
+
 	const current = data[0];
 	useEffect(() => {
 		if (!auto || !current || compare || current.platform !== "Codeforces")
@@ -85,14 +83,14 @@ function App() {
 	}, [auto, current, compare]);
 	function reset(next: boolean) {
 		if (current) remember({ ...last, [current.platform]: current.name });
-		linked = null;
+
 		job.current?.abort();
 		job.current = null;
 		show([]);
 		mode(next);
 		report("");
 		lock(false);
-		enter(false);
+
 		stamp("");
 		window.scrollTo(0, 0);
 	}
@@ -111,39 +109,11 @@ function App() {
 				throw Error("Choose two different profiles.");
 			const results: Profile[] = [];
 			for (const i of inputs.keys()) {
-				if (entry && provider === "LeetCode" && !compare) {
-					const name = handles[i],
-						id = name.toLowerCase();
-					const prior = await profiles.get(id);
-					const row = submission.parse({
-						id: linked ? "lc-" + linked[2] : crypto.randomUUID(),
-						title: fields.get("title"),
-						platform: provider,
-						language: fields.get("language"),
-						difficulty: fields.get("difficulty"),
-						date: new Date(String(fields.get("date"))).toISOString(),
-						code: "",
-						tags: String(fields.get("tags"))
-							.split(",")
-							.map((t) => t.trim())
-							.filter(Boolean),
-						verdict: fields.get("verdict"),
-					});
-					const profile = {
-						id,
-						name,
-						platform: provider,
-						rows: [row, ...(prior?.rows || []).filter((v) => v.id !== row.id)],
-					};
-					controller.signal.throwIfAborted();
-					await profiles.put(profile);
-					results.push(profile);
-				} else
-					results.push(
-						await load(provider, handles[i], controller.signal, (v) => {
-							if (job.current === controller) report(v);
-						}),
-					);
+				results.push(
+					await load(provider, handles[i], controller.signal, (v) => {
+						if (job.current === controller) report(v);
+					}),
+				);
 				controller.signal.throwIfAborted();
 			}
 			choose(provider);
@@ -212,64 +182,15 @@ function App() {
 					{inputs(provider, "a")}
 					{compare && inputs(provider, "b")}
 				</div>
-				{lc && entry && !compare && (
-					<>
-						<label>
-							Problem
-							<input
-								required
-								name="title"
-								defaultValue={linked?.[1].replaceAll("-", " ")}
-							/>
-						</label>
-						<label>
-							Submitted at
-							<input type="datetime-local" name="date" required />
-						</label>
-						<label>
-							Verdict
-							<select name="verdict" required defaultValue="">
-								<option value="">Select verdict</option>
-								<option>Accepted</option>
-								<option>Wrong answer</option>
-								<option>Time limit exceeded</option>
-							</select>
-						</label>
-						<label>
-							Difficulty
-							<select name="difficulty">
-								<option value="">Unknown</option>
-								<option>Easy</option>
-								<option>Medium</option>
-								<option>Hard</option>
-							</select>
-						</label>
-						<label>
-							Language
-							<input name="language" />
-						</label>
-						<label>
-							Topics
-							<input name="tags" placeholder="Arrays, sorting" />
-						</label>
-					</>
-				)}
 
 				<button className="primary" disabled={busy} type="submit">
 					{compare
 						? "Compare profiles"
 						: lc
-							? entry
-								? "Save submission"
-								: "View LeetCode profile"
+							? "View LeetCode profile"
 							: "View profile"}
 					<ArrowRight />
 				</button>
-				{lc && entry && !compare && (
-					<button type="button" onClick={() => enter(false)}>
-						Back to profile lookup
-					</button>
-				)}
 			</form>
 		);
 	}

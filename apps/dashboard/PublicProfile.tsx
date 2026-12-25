@@ -352,8 +352,8 @@ export function LeetCode({
 				<>
 					<h2>Detailed history · local entries only</h2>
 					<p>
-						These results use the submitted files or logged attempts. Missing
-						earlier attempts can change first-solve dates and accuracy.
+						These results use the imported histories. Missing earlier attempts
+						can change first-solve dates and accuracy.
 					</p>
 					<StatsPanel p={data[0]} other={data[1]} />
 				</>
@@ -362,7 +362,12 @@ export function LeetCode({
 					<p>Add both histories to compare first solves and shared problems.</p>
 				)
 			)}
-			<HistoryImport people={data} legacy={legacy} update={update} />
+			<HistoryImport
+				summaries={people.map((v) => v.d)}
+				people={data}
+				legacy={legacy}
+				update={update}
+			/>
 		</>
 	);
 }

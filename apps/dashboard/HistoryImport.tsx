@@ -2,14 +2,16 @@ import { useState } from "react";
 import { Upload } from "lucide-react";
 import { readCsv } from "./importRows";
 import { localProfile, profiles, type Profile } from "./profiles";
-const template =
-	"title,date,verdict,language,difficulty,tags\r\nTwo Sum,2025-01-04 13:30,Accepted,Python,Easy,Array|Hash Table\r\n";
+import type { PublicData } from "./leetcode";
+import { historyCsv } from "./importRows";
 export function HistoryImport({
 	people,
+	summaries,
 	legacy,
 	update,
 }: {
 	people: Profile[];
+	summaries: PublicData[];
 	legacy: number;
 	update: (p: Profile) => void;
 }) {
@@ -56,43 +58,48 @@ export function HistoryImport({
 				{people.length === 2 ? "a file per profile" : "your history"}. Results
 				depend on how complete the file is.
 			</p>
-			<p>
-				Only adding one result?{" "}
-				<a href="/#import" target="_blank" rel="noreferrer">
-					Log a submission ↗
-				</a>
-			</p>
 			<ol>
 				<li>
-					Use a CodeAmazing stats or backup JSON file, or{" "}
-					<a
-						download="leetcode-history.csv"
-						href={"data:text/csv;charset=utf-8," + encodeURIComponent(template)}
-					>
-						download the CSV template
-					</a>
-					.
+					Download the CSV below. It includes recent public attempts when
+					available. You can also use a CodeAmazing stats or backup JSON file.
 				</li>
 				<li>
-					For CSV, replace the sample row with one row per attempt from{" "}
+					Open{" "}
 					<a
+						href="https://leetcode.com/progress/"
 						target="_blank"
 						rel="noreferrer"
-						href="https://leetcode.com/submissions/"
 					>
-						your LeetCode submissions
-					</a>
-					. Use local dates and include failed attempts for accurate acceptance
-					rates.
+						LeetCode Practice History ↗
+					</a>{" "}
+					while signed in. Add missing attempts to the CSV, one per row. Use
+					local time and keep the header.
 				</li>
 				<li>
-					Choose the matching file below. It stays in this browser. Never
-					include passwords, cookies or source code.
+					Save as CSV (UTF-8), then choose the file for the matching profile.
+					Files stay in this browser.
 				</li>
 			</ol>
 			<div className="pair">
 				{people.map((p, i) => (
 					<div key={p.name}>
+						<a
+							download={p.name + "-history.csv"}
+							href={
+								"data:text/csv;charset=utf-8," +
+								encodeURIComponent(
+									historyCsv(summaries[i].profile?.recentSubmissions || []),
+								)
+							}
+						>
+							Download {p.name} CSV ·{" "}
+							{summaries[i].profile?.recentSubmissions.length || "blank"}{" "}
+							{summaries[i].profile?.recentSubmissions.length
+								? summaries[i].profile?.recentSubmissions.length === 1
+									? "recent attempt"
+									: "recent attempts"
+								: "template"}
+						</a>
 						<label>
 							History for {p.name}
 							<input

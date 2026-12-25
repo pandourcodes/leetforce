@@ -14,7 +14,7 @@ const profile = z.object({
 	reputation: maybe,
 	contributionPoint: maybe,
 	totalQuestions: maybe,
-	submissionCalendar: z.unknown(),
+	submissionCalendar: z.unknown().optional(),
 	matchedUserStats: z
 		.object({ acSubmissionNum: totals, totalSubmissionNum: totals })
 		.nullish(),

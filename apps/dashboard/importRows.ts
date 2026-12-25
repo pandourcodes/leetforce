@@ -1,4 +1,38 @@
 import { submission, day } from "../../packages/data";
+const headerFields =
+	"title,year,month,day,hour,minute,second,verdict,language,difficulty,tags";
+function cell(value: string) {
+	const text = value.replace(/[\r\n]/g, " ").trim();
+	return (
+		'"' + (/^[=+@-]/.test(text) ? "'" : "") + text.replaceAll('"', '""') + '"'
+	);
+}
+export function historyCsv(
+	recent: {
+		title: string;
+		timestamp: number;
+		statusDisplay: string;
+		lang: string;
+	}[],
+) {
+	const rows = recent.map((r) => {
+		const date = new Date(r.timestamp * 1000);
+		return [
+			cell(r.title),
+			date.getFullYear(),
+			date.getMonth() + 1,
+			date.getDate(),
+			date.getHours(),
+			date.getMinutes(),
+			date.getSeconds(),
+			cell(r.statusDisplay),
+			cell(r.lang),
+			"",
+			"",
+		].join(",");
+	});
+	return "\uFEFF" + [headerFields, ...rows, ""].join("\r\n");
+}
 function columns(line: string) {
 	const fields: string[] = [];
 	let s = "",
@@ -23,18 +57,39 @@ export function readCsv(text: string) {
 		.trim()
 		.split(/\r?\n/)
 		.filter((v) => v.trim());
+	const layout = columns(header || "")
+		.join(",")
+		.toLowerCase();
+	const split = layout === headerFields;
 	if (
-		!header ||
-		columns(header).join(",").toLowerCase() !==
-			"title,date,verdict,language,difficulty,tags" ||
+		(!split && layout !== "title,date,verdict,language,difficulty,tags") ||
 		!lines.length
 	)
 		throw Error(
 			"Use the CSV template with its header and at least one submission.",
 		);
 	return lines.map((line, i) => {
-		const fields = columns(line),
-			[title, raw, verdict, language, difficulty, tags] = fields;
+		const fields = columns(line);
+		if (split) {
+			const [year, month, d, h, m, s] = fields.splice(1, 6);
+			const pad = (v: string) => String(v || "0").padStart(2, "0");
+			fields.splice(
+				1,
+				0,
+				year +
+					"-" +
+					pad(month) +
+					"-" +
+					pad(d) +
+					"T" +
+					pad(h) +
+					":" +
+					pad(m) +
+					":" +
+					pad(s),
+			);
+		}
+		const [title, raw, verdict, language, difficulty, tags] = fields;
 		const date = new Date(
 			raw?.length === 10 ? raw + "T12:00:00" : raw?.replace(" ", "T"),
 		);
@@ -46,7 +101,11 @@ export function readCsv(text: string) {
 			day(date) !== raw.slice(0, 10)
 		)
 			throw Error(
-				"Check CSV row " + (i + 2) + ". Use YYYY-MM-DD HH:mm for the date.",
+				"Check CSV row " +
+					(i + 2) +
+					(split
+						? ". Use separate numeric date and time fields, a title and a verdict."
+						: ". Use YYYY-MM-DD HH:mm for the date."),
 			);
 		return submission.parse({
 			id: crypto.randomUUID(),
