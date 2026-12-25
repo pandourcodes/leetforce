@@ -6,5 +6,5 @@ Live Codeforces history and LeetCode public fields were checked with public exam
 
 ## Limitations
 
-Alfa LeetCode API is an independent service. Private or missing data and outages can prevent public lookups. Its submission calendar counts attempts. A complete per-problem timeline requires user-provided history. Imported results reflect only the records provided. Codeforces updates poll the active profile. Older changes outside the newest page require reloading. Chrome extension installation remains unverified.
+Alfa LeetCode API is an independent service. Private or missing data and outages can prevent public lookups. Its submission calendar counts attempts. LeetCode omits first-solve rankings and problem overlap because its public history is incomplete. Codeforces updates poll the active profile. Older changes outside the newest page require reloading. Chrome extension installation remains unverified.
 

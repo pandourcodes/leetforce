@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, Trophy, BarChart3, ExternalLink } from "lucide-react";
 import { calendarDays, fetchPart, numbers, type PublicData } from "./leetcode";
-import { format } from "../../packages/data/stats";
-import { StatsPanel } from "./StatsPanel";
-import { HistoryImport } from "./HistoryImport";
 import type { Profile } from "./profiles";
 type Person = { p: Profile; d: PublicData; loading: boolean };
 function usePublic(name: string, retry: number) {
@@ -102,7 +99,8 @@ function Activity({ person }: { person: Person }) {
 				<>
 					<p>
 						{days.reduce((n, v) => n + v[1], 0)} submissions · {days.length}{" "}
-						active days · UTC
+						{days.length === 1 ? "active day" : "active days"} · Includes
+						retries · UTC
 					</p>
 					<div className="chart">
 						{[...months].map(([date, n]) => (
@@ -116,18 +114,6 @@ function Activity({ person }: { person: Person }) {
 							</div>
 						))}
 					</div>
-					<h2>Top 10 days by submissions</h2>
-					{days
-						.sort((a, b) => b[1] - a[1])
-						.slice(0, 10)
-						.map(([date, n], i) => (
-							<div className="record" key={date}>
-								<small>{i + 1}</small>
-								<span>{format(date)}</span>
-								<i style={{ width: (100 * n) / days[0][1] + "%" }} />
-								<b>{n}</b>
-							</div>
-						))}
 				</>
 			)}
 		</section>
@@ -188,6 +174,18 @@ function Skills({ people }: { people: Person[] }) {
 }
 function Recent({ person }: { person: Person }) {
 	const { p, d } = person;
+	const accepted = new Map<
+		string,
+		NonNullable<PublicData["profile"]>["recentSubmissions"][number]
+	>();
+	for (const row of d.profile?.recentSubmissions ?? []) {
+		if (
+			row.statusDisplay === "Accepted" &&
+			(!accepted.has(row.titleSlug) ||
+				Number(accepted.get(row.titleSlug)?.timestamp) < row.timestamp)
+		)
+			accepted.set(row.titleSlug, row);
+	}
 	return (
 		<section>
 			<h2>
@@ -203,45 +201,41 @@ function Recent({ person }: { person: Person }) {
 				))}
 				{!d.badges?.badges.length && <p>No published badges available.</p>}
 			</div>
-			<h2>Recent submissions</h2>
+			<h2>Recently solved problems</h2>
 			<div className="scroll">
-				{d.profile?.recentSubmissions.map((r, i) => (
-					<div className="question" key={r.titleSlug + r.timestamp + i}>
-						<div>
-							<a
-								href={
-									"https://leetcode.com/problems/" +
-									encodeURIComponent(r.titleSlug) +
-									"/"
-								}
-								target="_blank"
-								rel="noreferrer"
-							>
-								{r.title} ↗
-							</a>
+				{[...accepted.values()]
+					.sort((a, b) => b.timestamp - a.timestamp)
+					.map((r, i) => (
+						<div className="question" key={r.titleSlug + r.timestamp + i}>
+							<div>
+								<a
+									href={
+										"https://leetcode.com/problems/" +
+										encodeURIComponent(r.titleSlug) +
+										"/"
+									}
+									target="_blank"
+									rel="noreferrer"
+								>
+									{r.title} ↗
+								</a>
+								<small>
+									{r.lang} · {r.statusDisplay}
+								</small>
+							</div>
 							<small>
-								{r.lang} · {r.statusDisplay}
+								{new Date(+r.timestamp * 1000).toLocaleDateString()}
 							</small>
 						</div>
-						<small>{new Date(+r.timestamp * 1000).toLocaleDateString()}</small>
-					</div>
-				))}
-				{!d.profile?.recentSubmissions.length && (
-					<p>No recent public submissions.</p>
+					))}
+				{!accepted.size && (
+					<p>No accepted problems in the recent public results.</p>
 				)}
 			</div>
 		</section>
 	);
 }
-export function LeetCode({
-	data,
-	update,
-	legacy,
-}: {
-	data: Profile[];
-	update: (p: Profile) => void;
-	legacy: number;
-}) {
+export function LeetCode({ data }: { data: Profile[] }) {
 	const [retry, refresh] = useState(0);
 	const first = usePublic(data[0].name, retry),
 		second = usePublic(data[1]?.name || "", retry);
@@ -348,26 +342,6 @@ export function LeetCode({
 					</div>
 				</>
 			)}
-			{data.every((v) => v.rows.length > 0) ? (
-				<>
-					<h2>Detailed history · local entries only</h2>
-					<p>
-						These results use the imported histories. Missing earlier attempts
-						can change first-solve dates and accuracy.
-					</p>
-					<StatsPanel p={data[0]} other={data[1]} />
-				</>
-			) : (
-				data.some((v) => v.rows.length > 0) && (
-					<p>Add both histories to compare first solves and shared problems.</p>
-				)
-			)}
-			<HistoryImport
-				summaries={people.map((v) => v.d)}
-				people={data}
-				legacy={legacy}
-				update={update}
-			/>
 		</>
 	);
 }

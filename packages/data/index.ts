@@ -1,4 +1,3 @@
-import Dexie, { type Table } from "dexie";
 import { z } from "zod";
 export const submission = z.object({
 	id: z.string().min(1),
@@ -27,35 +26,6 @@ export const submission = z.object({
 	review: z.string().optional(),
 });
 export type Row = z.infer<typeof submission>;
-const attempt = z.object({
-	id: z.string(),
-	source: z.string(),
-	date: z.iso.datetime(),
-	topic: z.string(),
-	correct: z.boolean(),
-});
-export type Attempt = z.infer<typeof attempt>;
-export const backup = z.object({
-	rows: z.array(submission),
-	attempts: z.array(attempt).default([]),
-});
-class Library extends Dexie {
-	rows!: Table<Row, string>;
-	attempts!: Table<Attempt, string>;
-	constructor(name: string) {
-		super(name);
-		this.version(1).stores({ rows: "id,date", attempts: "id,date" });
-	}
-	async restore(input: unknown) {
-		const b = backup.parse(input);
-		await this.transaction("rw", this.rows, this.attempts, async () => {
-			await this.rows.bulkPut(b.rows);
-			await this.attempts.bulkPut(b.attempts);
-		});
-	}
-}
-export const personal = new Library("CodeAmazing");
-export const sample = new Library("CodeAmazing-demo");
 export const key = (r: Row) =>
 	r.platform + ":" + (r.problem || r.title.toLowerCase());
 export const day = (d: Date) =>

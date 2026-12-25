@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("LeetCode public comparison before any uploads", async ({ page }) => {
+test("LeetCode public comparison uses public data only", async ({ page }) => {
 	await page.route("**/coach-api", (route) => {
 		const { part, handle } = route.request().postDataJSON();
 		const json =
@@ -26,24 +26,9 @@ test("LeetCode public comparison before any uploads", async ({ page }) => {
 	await page.getByLabel("Second profile").fill("Beta");
 	await page.getByText("Compare profiles", { exact: true }).last().click();
 	await expect(page.locator(".cards strong").first()).toHaveText("123 / 234");
-	await expect(page.getByText(/15 submissions · 1 active days/)).toHaveCount(2);
-	await expect(page.locator("main > section").last()).toContainText(
-		"Add full history",
+	await expect(page.getByText(/15 submissions · 1 active day/)).toHaveCount(2);
+	await expect(page.locator("input[type=file]")).toHaveCount(0);
+	await expect(page.locator("main")).not.toContainText(
+		/Add full history|Top 10 days by submissions|CSV|upload/i,
 	);
-	for (const name of ["Alpha", "Beta"]) {
-		await page
-			.getByLabel("History for " + name)
-			.setInputFiles({
-				name: "records.csv",
-				mimeType: "text/csv",
-				buffer: Buffer.from(
-					"title,date,verdict,language,difficulty,tags\nTwo Sum,2025-01-04 13:30,Accepted,Python,Easy,Array|Hash Table",
-				),
-			});
-		await expect(
-			page.getByText("Loaded 1 entries for " + name, { exact: false }),
-		).toBeVisible();
-	}
-	await expect(page.getByText("Both · 1")).toBeVisible();
-	await expect(page.locator(".cards strong").first()).toHaveText("123 / 234");
 });

@@ -1,7 +1,5 @@
 import { z } from "zod";
-import Dexie from "dexie";
-import { personal, type Row } from "../../packages/data";
-import { readSnapshot } from "../../packages/data/stats";
+import type { Row } from "../../packages/data";
 import { adapt, request } from "../../packages/data/platform";
 export const platforms = ["Codeforces", "LeetCode"] as const;
 export type Platform = (typeof platforms)[number];
@@ -16,9 +14,6 @@ export type Profile = {
 	bestPlace?: number;
 	warning?: string;
 };
-const db = new Dexie("CodeAmazing-profiles");
-db.version(1).stores({ profiles: "id" });
-export const profiles = db.table<Profile & { id: string }, string>("profiles");
 export function handle(s: string, platform: Platform) {
 	const value = s.trim();
 	const url =
@@ -29,34 +24,6 @@ export function handle(s: string, platform: Platform) {
 	if (!/^[\w.-]{1,40}$/.test(name))
 		throw Error("Enter a valid " + platform + " username or profile URL.");
 	return name;
-}
-export async function localProfile(name: string, file?: File, legacy = false) {
-	const id = name.toLowerCase();
-	if (!file && !legacy) {
-		const saved = await profiles.get(id);
-		if (!saved)
-			throw Error(
-				"No local history for " +
-					name +
-					". Add a stats file or use your previously saved entries.",
-			);
-		return saved;
-	}
-	if (file && legacy)
-		throw Error("Choose either your previous entries or a file.");
-	const data = file
-		? JSON.parse(await file.text())
-		: { rows: await personal.rows.toArray() };
-	const rows = readSnapshot(data).filter((v) => v.platform === "LeetCode");
-	if (!rows.length) throw Error("No LeetCode submissions found.");
-	const profile = { name, id, platform: "LeetCode" as const, rows };
-	if (
-		(await profiles.get(id)) &&
-		!confirm("Replace the local LeetCode history for " + name + "?")
-	)
-		throw Error("Import canceled.");
-	await profiles.put(profile);
-	return profile;
 }
 export async function history(
 	name: string,
@@ -86,10 +53,7 @@ export async function load(
 	progress: (s: string) => void,
 ): Promise<Profile> {
 	const name = handle(raw, platform);
-	if (platform === "LeetCode")
-		return (
-			(await profiles.get(name.toLowerCase())) ?? { name, platform, rows: [] }
-		);
+	if (platform === "LeetCode") return { name, platform, rows: [] };
 	const rows = await history(name, signal, progress);
 	const p: Profile = { name, platform, rows };
 	progress("Checking rating and contests for " + name + "…");

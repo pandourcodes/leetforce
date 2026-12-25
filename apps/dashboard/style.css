@@ -535,13 +535,7 @@ i {
 .month span {
 	display: flex;
 }
-.upload li {
-	margin: 8px 0;
-	line-height: 1.55;
-}
-.upload ol {
-	padding-left: 22px;
-}
+
 a svg {
 	width: 13px;
 	height: 13px;

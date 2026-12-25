@@ -1,9 +1,8 @@
 import { it, expect } from "vitest";
-import { submission, backup } from "./index";
+import { submission } from "./index";
 import { summarize } from "./stats";
 import { handle } from "../../apps/dashboard/profiles";
-it("validates imported records", () =>
-	expect(backup.safeParse({ rows: [{}] }).success).toBe(false));
+
 it("parses only the selected platform", () => {
 	expect(handle("https://codeforces.com/profile/abc", "Codeforces")).toBe(
 		"abc",

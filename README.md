@@ -20,13 +20,7 @@ LeetCode uses the independent [Alfa LeetCode API](https://github.com/alfaarghya/
 
 ## Compare
 
-Select the platform and enter two handles. Public results require no uploads. For exact LeetCode problem overlap and first solves, add each person's history at the end of the page. Only use data they choose to share.
-
-## Optional LeetCode history
-
-Download the CSV below the public results. It contains recent attempts when available. Add missing rows using [LeetCode Practice History](https://leetcode.com/progress/) while signed in. Use separate numeric year, month, day, hour, minute and second columns in local time. Use Accepted or AC for successful submissions. Include failed attempts to calculate accuracy. Save as UTF-8 CSV. Earlier six-column CSV files are also supported.
-
-CodeAmazing stats JSON and earlier backup JSON are also supported. Imports retain submission metadata locally and never upload files. A profile name identifies a local history and does not prove ownership. Replacing previous imports requires confirmation. Use the same browser profile and local address to reopen them. Older browser entries remain in their original database.
+Select the platform and enter two handles. Codeforces includes first-solve records and shared problems. LeetCode shows available public statistics and recent accepted problems, with each problem listed once. Its calendar counts all submissions including retries.
 
 The optional Chrome extension in apps/extension can record LeetCode result URLs with your permission. It cannot verify ownership or verdicts. Saved result links open on LeetCode.
 

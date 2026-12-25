@@ -116,15 +116,3 @@ const publicRow = submission.pick({
 });
 export const snapshot = (rows: Row[]) =>
 	JSON.stringify({ version: 1, history: rows.map((r) => publicRow.parse(r)) });
-export function readSnapshot(input: unknown) {
-	const file = z
-		.union([
-			z.object({ history: z.array(publicRow) }).transform((v) => v.history),
-			z.object({ rows: z.array(publicRow) }).transform((v) => v.rows),
-			z.array(publicRow),
-		])
-		.parse(input);
-	return file.map((r, i) =>
-		submission.parse({ ...r, id: "row-" + i, code: "" }),
-	);
-}

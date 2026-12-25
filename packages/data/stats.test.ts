@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { submission } from "./index";
-import { summarize, readSnapshot, snapshot } from "./stats";
+import { summarize, snapshot } from "./stats";
 const row = submission.parse({
 	id: "1",
 	date: new Date().toISOString(),
@@ -35,6 +35,4 @@ it("counts one solve per problem, excludes failures and keeps distinct platforms
 it("excludes private fields from comparison files", () => {
 	const data = snapshot([row]);
 	expect(data).not.toMatch(/secret|private|code"|notes"/);
-	expect(readSnapshot(JSON.parse(data))[0].code).toBe("");
-	expect(() => readSnapshot({ rows: [{}] })).toThrow();
 });

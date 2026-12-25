@@ -14,12 +14,9 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
-import { useLiveQuery } from "dexie-react-hooks";
-import { personal } from "../../packages/data";
 import {
 	history as recent,
 	load,
-	profiles,
 	platforms,
 	handle,
 	type Platform,
@@ -44,13 +41,6 @@ function App() {
 	const [auto, watch] = useState(true),
 		[updated, stamp] = useState("");
 	const job = useRef<AbortController | null>(null);
-	const names = useLiveQuery(() => profiles.toArray(), []) || [];
-	const legacy =
-		useLiveQuery(
-			() => personal.rows.filter((r) => r.platform === "LeetCode").count(),
-			[],
-		) || 0;
-
 	const current = data[0];
 	useEffect(() => {
 		if (!auto || !current || compare || current.platform !== "Codeforces")
@@ -124,11 +114,9 @@ function App() {
 		} catch (e) {
 			if (job.current === controller)
 				report(
-					e instanceof SyntaxError
-						? "Choose a valid JSON file."
-						: e instanceof Error && e.name !== "ZodError"
-							? e.message
-							: "This file needs CodeAmazing submission history. Check its format.",
+					e instanceof Error && e.name !== "ZodError"
+						? e.message
+						: "Could not load this profile. Please try again.",
 				);
 		} finally {
 			if (job.current === controller) lock(false);
@@ -148,7 +136,6 @@ function App() {
 							: "Handle or profile URL"}
 					<input
 						required
-						list={lc ? "saved" : undefined}
 						name={k}
 						placeholder={lc ? "LeetCode username" : "Codeforces handle"}
 						defaultValue={compare && k === "a" ? last[provider] || "" : ""}
@@ -248,11 +235,6 @@ function App() {
 									: "Choose a platform to see your records, milestones and solved problems."}
 							</p>
 						</div>
-						<datalist id="saved">
-							{names.map((n) => (
-								<option key={n.id} value={n.name} />
-							))}
-						</datalist>
 						{compare ? (
 							<>
 								<div className="tabs">
@@ -275,25 +257,6 @@ function App() {
 							</>
 						) : (
 							<div className="pair entry">{platforms.map(form)}</div>
-						)}
-						{names.length > 0 && !compare && (
-							<div className="actions">
-								<small>Saved LeetCode profiles · opens public stats</small>
-								{names.map((n) => (
-									<button
-										type="button"
-										disabled={busy}
-										key={n.id}
-										onClick={() => {
-											choose("LeetCode");
-											show([n]);
-											report("");
-										}}
-									>
-										{n.name}
-									</button>
-								))}
-							</div>
 						)}
 					</>
 				) : (
@@ -338,13 +301,7 @@ function App() {
 				)}
 				{current &&
 					(current.platform === "LeetCode" ? (
-						<LeetCode
-							data={data}
-							legacy={legacy}
-							update={(next) =>
-								show((old) => old.map((p) => (p.name === next.name ? next : p)))
-							}
-						/>
+						<LeetCode data={data} />
 					) : (
 						<StatsPanel p={current} other={data[1]} />
 					))}
