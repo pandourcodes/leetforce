@@ -1,54 +1,48 @@
 # CodeAmazing
 
-Track solves and compare coding histories.
+A free profile tracker with two screens, Overview and Compare. It needs no account, AI model or API credentials.
 
-A local programming problem tracker. No subscription, hosted database, cloud AI key or payment details are needed. Use completed practice problems and finished contests only.
+## Start locally
 
-## Start on Windows
-
-Tested with Node.js 24 and npm 11 in PowerShell. On a fresh checkout run
+On Windows with Node 24 and npm 11, run these commands from D:\CodeAmazing. Use npm.cmd ci first only on a fresh checkout.
 
 ```powershell
-Set-Location D:\CodeAmazing
-npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [the dashboard](http://localhost:5173) in a normal browser window. Keep the terminal running. Press Ctrl+C there to stop the server. Subsequent starts need only the dev command. Use the same browser profile and origin each time. A different hostname or port opens different browser storage.
+Open [CodeAmazing](http://localhost:5173/). The local Node middleware is required for live profiles. Keep it bound to localhost.
 
-1. Explore the labeled sample workspace. Eight problems have multiple simulated submission versions.
-2. Choose **Use my workspace** for an empty personal library. **Import solution** always saves to your personal workspace.
-3. Paste your own code, set the correct verdict and date, and save. Open a submission to add notes or a favorite. Saving another solution under the same manual platform and title creates another version.
-4. Choose Unique solves in My Solutions to hide repeats. Progress shows milestones, period reports and clickable topic, language, platform and difficulty breakdowns. Ctrl+K searches submissions.
-5. Use **Settings → Export JSON** regularly. Treat backups as private plain text. Restore merges CodeAmazing records, replacing matching IDs. Deletion removes the personal database on this origin. Copies on disk, the demo and server configuration remain separate.
+## Overview
 
-## Optional platform imports
+Enter a handle or profile URL. Codeforces uses the [public API](https://codeforces.com/apiHelp/methods) for submission history, ratings and contest standings. Large histories load in pages of 500. The open single profile checks recent submissions every minute until paused. Reopen a profile to reload contest information.
 
-Use Settings in the personal workspace. Enter your own Codeforces handle and click Enable auto-sync. It checks now and every minute while the personal dashboard is running, including outside Settings. Browser sleep and background throttling may delay checks. Stop auto-sync or disconnect to stop polling. Sync history performs a full one-time refresh. This contacts [user.status](https://codeforces.com/apiHelp/methods#user.status) via local Node middleware. History includes failed submissions. Cancel retains completed pages. Retry from the beginning to merge updates. Source is optional. Attach code manually if inaccessible.
-
-For your own signed request only, create or open .env.local, fill CF_KEY and CF_SECRET using your Codeforces API credentials, restart and select the source option. Never put secrets in the UI, repository, backups or VITE_ variables. See [API authentication](https://codeforces.com/apiHelp). Disconnect clears the remembered handle and status. Remove credentials from .env.local separately and restart. Signed retrieval and response fields require real-account verification.
-
-[LeetCode terms](https://leetcode.com/terms/) prohibit scraping. Paste your solution and metadata manually or restore a CodeAmazing backup. The optional extension can collect result links when you enable LeetCode access. It saves only matching URL slugs, submission IDs and observation times locally, without cookies or page content. Old and shared links can appear. Open a queued item to confirm ownership, fill in code and verify metadata. Disable in the popup to clear its queue. In Chrome open chrome://extensions, enable developer mode, choose Load unpacked and select apps/extension. Its popup opens the local dashboard or a specific import screen. The dashboard must be running on port 5173.
+LeetCode uses the independent [Alfa LeetCode API](https://github.com/alfaarghya/alfa-leetcode-api). Only the username and requested public data category or calendar year are sent. No cookies or passwords are used. Public totals include difficulty, languages, topics, contests, badges, recent submissions and available calendar activity. Coverage depends on profile visibility and provider availability. Submission counts include retries.
 
 ## Compare
 
-Enter two Codeforces handles for public histories, or leave your handle blank to use the Codeforces entries saved in this browser. Public lookups take a few seconds per 100 submissions. No source access or API credentials are required. Use real handles in both fields when exploring demo mode.
+Select the platform and enter two handles. Public results require no uploads. For exact LeetCode problem overlap and first solves, add each person's history at the end of the page. Only use data they choose to share.
 
-To compare multiple platforms, use Compare across platforms with a file. Each person can download a stats file and share it directly. The file contains submission metadata including titles, verdicts and timestamps. Keep full backups private because they contain code and notes. LeetCode comparisons use saved entries only.
+## Optional LeetCode history
 
-A solve is an accepted problem, deduplicated by platform and problem identifier or title. Repeated solves use the latest accepted version in the selected interval. Manual records without IDs may not match synchronized records with IDs. Active days count all submissions. Milestones are local to CodeAmazing.
+Use the CSV template provided below the public results. Replace its example with one row per attempt from [your submissions](https://leetcode.com/submissions/). Dates use local time. Use the verdict Accepted or AC for successful submissions. Separate tags with a vertical bar. Include unsuccessful attempts for meaningful accuracy. Keep the header.
 
-## Verification
+```csv
+title,date,verdict,language,difficulty,tags
+Two Sum,2025-01-04 13:30,Accepted,Python,Easy,Array|Hash Table
+```
+
+CodeAmazing stats JSON and earlier backup JSON are also supported. Imports retain submission metadata locally and never upload files. A profile name identifies a local history and does not prove ownership. Replacing previous imports requires confirmation. Use the same browser profile and local address to reopen them. Older browser entries remain in their original database.
+
+The optional Chrome extension in apps/extension can record LeetCode result URLs with your permission. It cannot verify ownership or verdicts. Confirm the date and result when logging an entry.
+
+## Checks
 
 ```powershell
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
-npm.cmd run e2e
+npm.cmd run e2e -- --workers=2
 ```
 
-Build runs strict TypeScript checks before Vite. Playwright uses installed Microsoft Edge with an isolated temporary profile and a separate local server on port 5198. For a local build preview run npx.cmd vite preview. Static hosting alone lacks the Node routes. Do not expose this development server to the internet.
-
-See [project status](PROJECT_STATUS.md) for limitations and [architecture](ARCHITECTURE.md) for component responsibilities.
-
+Playwright uses installed Edge and port 5198. Browser tests simulate remote responses.
 

@@ -1,17 +1,9 @@
-# Architecture
+# CodeAmazing architecture
 
-## Local boundary
+The React dashboard uses two screens. apps/dashboard/main.tsx owns navigation and form state. StatsPanel renders submission history. PublicProfile displays independently fetched LeetCode aggregates. HistoryImport accepts local CSV and JSON files. No model, code execution, signed source request or cloud database is needed.
 
-The npm workspace uses React and TypeScript in apps/dashboard. Vite serves the app and a loopback Node middleware in vite.config.js. Only same-origin localhost JSON POST requests are accepted by /coach-api. This is a single-user development setup. There is no account authentication or tenant boundary. Never bind it to a public interface.
+The local Vite plugin restricts requests to localhost JSON POSTs with matching origin and fixed provider endpoints. Codeforces public history uses stable submission IDs, timed pages and user.info and user.rating for profile statistics. LeetCode public aggregates come from Alfa LeetCode API, with an in-memory ten-minute cache, bounded request spacing and in-flight deduplication. Profile fields are validated separately. A partial provider failure leaves the available sections usable.
 
-apps/extension is a Manifest V3 launcher. Its links carry #sync, #import or a validated #lc/slug/id fragment. Optional LeetCode host permission enables a tab URL listener for submission result links. These select a screen without sending private data or initiating a sync. The result inbox uses chrome.storage.local. The dashboard never reads extension storage directly.
+packages/data/stats.ts chooses the first accepted submission per platform and problem before calendar filtering. Imported titles without platform IDs use a case-insensitive title key. Solve days count new solves. Acceptance uses judged attempts. First-try solves require the earliest observed submission to be accepted. Local date filters use browser time. Public LeetCode activity buckets are UTC submission counts and never substitute for first-solve records.
 
-## Records
-
-packages/data owns Zod validation, Dexie schema version 1, demo generation and the Codeforces adapter. Demo and personal IndexedDB databases are separate. Submissions are versions, grouped by platform and problem identifier or normalized title. Each contains metadata, code, notes and optional serialized analysis. Attempts reference submission IDs. Charts, milestones and comparison metrics are derived in memory. Storage is limited by browser quota. Large libraries will need incremental indexes and pagination.
-
-Platform sync uses 100-record pages and a delay above two seconds. Page transactions merge stable IDs, retaining notes, favorites and previous source if absent. Credentials stay server-side. Manual sync and opt-in polling contact Codeforces. Auto-sync stops paging after reaching a known ID and rechecks the latest page each minute. No LeetCode scraping or credential handling is present.
-
-## Progress and comparison
-
-packages/data/stats.ts computes metrics from accepted solutions and whitelists fields for stats sharing. Full backups retain legacy attempt records. The UI no longer uses them. Compare reads public Codeforces pages without requesting source and keeps results in component memory. Imported comparison files never enter the local library. Source viewing and version diffs use lazy-loaded Monaco. No model service runs.
+Dexie stores optional LeetCode history by normalized handle in CodeAmazing-profiles. It does not overwrite the old CodeAmazing or CodeAmazing-demo databases. Legacy submissions can be explicitly imported locally. Sharing a stats file includes titles, timestamps, languages, verdicts, difficulty and tags. It excludes notes and source. The extension stores only selected result-link metadata locally.

@@ -58,37 +58,6 @@ export const personal = new Library("CodeAmazing");
 export const sample = new Library("CodeAmazing-demo");
 export const key = (r: Row) =>
 	r.platform + ":" + (r.problem || r.title.toLowerCase());
-export function classify(code: string) {
-	const c = code.replace(/\/\/.*|# .*|\/\*[\s\S]*?\*\//g, "");
-	const patterns: Record<string, RegExp> = {
-		"Hash map": /\b(?:Map|unordered_map|dict|HashMap)\b|=\s*\{\}/,
-		"Binary search":
-			/\b(?:bisect_left|lower_bound|binary_search)\b|\bmid\b[\s\S]*(?:lo|left)\s*=\s*mid/,
-		"Two pointers": /left\s*<\s*right[\s\S]*left\+\+[\s\S]*right--/,
-		Sorting: /\bsort(ed)?\s*\(/,
-		"Dynamic programming": /\bdp\[.*\].*=.*dp\[/,
-		Stack: /stack\.push|stack\.append/,
-		Set: /\b(?:Set|set|unordered_set)\s*[(<]/,
-		Iteration: /\b(for|while)\b/,
-		Indexing: /\w\[.+?\]/,
-	};
-	return Object.keys(patterns).filter((k) => patterns[k].test(c));
-}
-export const risks = (c: string) => [
-	...(/<=\s*\w+\.(length|size\(\))/.test(c)
-		? ["Check the inclusive bound before indexing at the collection length."]
-		: []),
-	...(/\(\w+\s*\+\s*\w+\)\s*\/\s*2/.test(c)
-		? [
-				"For fixed-width integers, check whether the sum can overflow before division.",
-			]
-		: []),
-	...(/\.sort\(\)/.test(c) && /\b(const|let)\b/.test(c)
-		? [
-				"JavaScript sorts as text by default. Check whether you need a numeric comparator.",
-			]
-		: []),
-];
 export const day = (d: Date) =>
 	[
 		d.getFullYear(),

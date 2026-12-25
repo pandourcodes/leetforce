@@ -1,68 +1,108 @@
 import { z } from "zod";
-import { submission, key, day, type Row } from "./index";
+import { submission, key, day, tally, type Row } from "./index";
 export function solved(rows: Row[]) {
-	const unique = new Map<string, Row>();
+	const first = new Map<string, Row>();
 	for (const r of rows) {
 		if (r.verdict !== "Accepted") continue;
-		const prev = unique.get(key(r));
-		if (!prev || prev.date < r.date) unique.set(key(r), r);
+		const prev = first.get(key(r));
+		if (!prev || Date.parse(prev.date) > Date.parse(r.date))
+			first.set(key(r), r);
 	}
-	return [...unique.values()].sort((a, b) => b.date.localeCompare(a.date));
+	return [...first.values()].sort(
+		(a, b) => Date.parse(a.date) - Date.parse(b.date),
+	);
 }
-export function summarize(rows: Row[]) {
-	const problems = solved(rows);
+export const dateOf = (r: Row) => day(new Date(r.date));
+export const format = (d: string) =>
+	new Date(d + "T12:00:00").toLocaleDateString("en-GB", {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+	});
+const ranked = (dates: string[], length: number) =>
+	tally(dates.map((d) => d.slice(0, length))).sort(
+		(a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+	);
+export function summarize(rows: Row[], period = "") {
+	const problems = solved(rows).filter((r) => dateOf(r).startsWith(period));
+	const attempts = rows.filter((r) => dateOf(r).startsWith(period));
+	const dates = problems.map(dateOf);
+	const days = ranked(dates, 10),
+		months = ranked(dates, 7),
+		years = ranked(dates, 4);
 	const tags = problems.flatMap((r) => [
 		...new Set(r.tags.map((t) => t.trim().toLowerCase()).filter(Boolean)),
 	]);
-	const days = new Set(rows.map((r) => day(new Date(r.date))));
-	const rated = problems.filter(
-		(r) => r.platform === "Codeforces" && /^\d+$/.test(r.difficulty),
-	);
-	const peak = rated.reduce((n, r) => Math.max(n, +r.difficulty), 0);
 	const languages = problems.map((r) => r.language).filter(Boolean);
-	const accepted = rows.filter((r) => r.verdict === "Accepted").length;
+	const peak = problems.reduce(
+		(n, r) =>
+			r.platform === "Codeforces" && /^\d+$/.test(r.difficulty)
+				? Math.max(n, +r.difficulty)
+				: n,
+		0,
+	);
+	const judged = attempts.filter(
+		(r) =>
+			!["TESTING", "SUBMITTED", "Unavailable", "Unverified", ""].includes(
+				r.verdict,
+			),
+	);
+	const accepted = judged.filter((r) => r.verdict === "Accepted").length;
+	const first = new Map<string, Row>();
+	for (const r of rows) {
+		const v = first.get(key(r));
+		if (!v || Date.parse(r.date) < Date.parse(v.date)) first.set(key(r), r);
+	}
+	const instant = problems.filter(
+		(r) => first.get(key(r))?.verdict === "Accepted",
+	).length;
+	const rate = judged.length
+		? Math.round((accepted * 1000) / judged.length) / 10 + "%"
+		: "—";
+	const weekdays = tally(
+		dates.map((d) =>
+			new Date(d + "T12:00:00").toLocaleDateString("en", { weekday: "long" }),
+		),
+	);
+	const record = (pair?: [string, number]) =>
+		pair
+			? pair[1] + " · " + (pair[0].length === 10 ? format(pair[0]) : pair[0])
+			: "—";
 	return {
 		problems,
+		days,
+		months,
+		years,
 		tags,
-		days: days.size,
 		peak,
-		languages,
-		accepted,
+		rate,
+		attempts,
 		metrics: {
-			"Problems solved": problems.length,
-			Submissions: rows.length,
+			"Unique solves": problems.length,
+			Submissions: attempts.length,
 			"Accepted submissions": accepted,
-			"Active days": days.size,
+			"Acceptance rate": rate,
+			"First-try solves": instant,
+			"Days with new solves": days.length,
+			"Best day": record(days[0]),
+			"Best month": record(months[0]),
+			"Best year": record(years[0]),
+			"Top weekday": weekdays[0]?.[0] || "—",
 			"Distinct topics": new Set(tags).size,
-			"Languages used": new Set(languages).size,
-			"Highest CF problem rating": peak || null,
+			Languages: new Set(languages).size,
+			"Highest CF problem rating": peak || "—",
+			"First solve": dates.length ? format(dates[0]) : "—",
+			"Latest solve": dates.length ? format(dates[dates.length - 1]) : "—",
 		},
 		groups: {
 			Topics: tags,
 			Difficulty: problems.map((r) => r.difficulty || "Unrated"),
 			Languages: languages,
-			Platforms: problems.map((r) => r.platform),
+			Weekdays: dates.map((d) =>
+				new Date(d + "T12:00:00").toLocaleDateString("en", { weekday: "long" }),
+			),
 		},
 	};
-}
-export function milestones(rows: Row[]) {
-	const s = summarize(rows);
-	return [
-		["First solve", s.problems.length, 1, "problems"],
-		["Double digits", s.problems.length, 10, "problems"],
-		["Half century", s.problems.length, 50, "problems"],
-		["Century", s.problems.length, 100, "problems"],
-		["Topic explorer", new Set(s.tags).size, 5, "topics"],
-		["Multilingual", new Set(s.languages).size, 3, "languages"],
-		["Across platforms", new Set(s.groups.Platforms).size, 2, "platforms"],
-		["30 active days", s.days, 30, "active days"],
-		["Rated challenge", s.peak, 1200, "CF problem rating"],
-	].map(([title, value, goal, unit]) => ({
-		title: String(title),
-		value: Number(value),
-		goal: Number(goal),
-		unit: String(unit),
-	}));
 }
 const publicRow = submission.pick({
 	title: true,
@@ -77,10 +117,14 @@ const publicRow = submission.pick({
 export const snapshot = (rows: Row[]) =>
 	JSON.stringify({ version: 1, history: rows.map((r) => publicRow.parse(r)) });
 export function readSnapshot(input: unknown) {
-	return z
-		.object({ version: z.literal(1), history: z.array(publicRow).max(100000) })
-		.parse(input)
-		.history.map((r, i) =>
-			submission.parse({ ...r, id: "peer-" + i, code: "" }),
-		);
+	const file = z
+		.union([
+			z.object({ history: z.array(publicRow) }).transform((v) => v.history),
+			z.object({ rows: z.array(publicRow) }).transform((v) => v.rows),
+			z.array(publicRow),
+		])
+		.parse(input);
+	return file.map((r, i) =>
+		submission.parse({ ...r, id: "row-" + i, code: "" }),
+	);
 }

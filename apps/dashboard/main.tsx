@@ -1,474 +1,435 @@
-import React, { useState, useEffect } from "react";
+import { LeetCode } from "./PublicProfile";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { useLiveQuery } from "dexie-react-hooks";
 import {
-	LayoutDashboard,
-	FolderCode,
-	Settings,
-	Search,
-	Bell,
+	ArrowRight,
+	ArrowLeftRight,
+	ChartNoAxesColumn,
+	CodeXml,
+	House,
 	Sun,
 	Moon,
-	PanelLeft,
-	CodeXml,
-	ChevronDown,
-	Database,
-	FlaskConical,
-	X,
-	Star,
+	RefreshCw,
+	ChevronLeft,
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
-import { personal, sample, type Row, classify, key } from "../../packages/data";
-import { seed } from "../../packages/data/demo";
-import { Overview, List, type Context } from "./Overview";
-import { Library, Import } from "./Library";
-import { features, Review, Connections, Feature } from "./features";
-import { useAuto } from "./auto";
-const nav: Record<string, typeof Settings> = {
-	Overview: LayoutDashboard,
-	"My Solutions": FolderCode,
-	...features,
-	Settings,
-};
-export type Props = Context & {
-	db: typeof personal;
-	r?: Row;
-	update: (patch: Partial<Row>) => void;
-};
+import { useLiveQuery } from "dexie-react-hooks";
+import { personal, submission } from "../../packages/data";
+import {
+	history as recent,
+	load,
+	profiles,
+	platforms,
+	handle,
+	type Platform,
+	type Profile,
+} from "./profiles";
+import { StatsPanel } from "./StatsPanel";
+let linked = /^#lc\/([a-z0-9-]{1,200})\/(\d{1,30})$/.exec(location.hash);
+function Logo({ platform }: { platform: Platform }) {
+	return (
+		<span className={platform === "Codeforces" ? "cf" : "lc"}>
+			{platform === "Codeforces" ? <ChartNoAxesColumn /> : <CodeXml />}
+		</span>
+	);
+}
 function App() {
-	const [action] = useState(location.hash);
-	const [result, clearResult] = useState(() =>
-		/^#lc\/([a-z0-9-]{1,200})\/(\d{1,30})$/.exec(action),
-	);
-	const [demo, mode] = useState(
-		!result &&
-			!["#sync", "#import"].includes(action) &&
-			localStorage.workspace !== "personal",
-	);
-	const db = demo ? sample : personal;
-	const auto = useAuto(!demo);
-	const [page, pageSet] = useState(
-			action === "#sync" ? "Settings" : "Overview",
-		),
-		[id, select] = useState(""),
-		[modal, show] = useState(result || action === "#import" ? "Import" : ""),
-		[query, set] = useState(""),
-		[error, fail] = useState("");
+	const [light, theme] = useState(localStorage.theme === "light");
+	const [compare, mode] = useState(false),
+		[platform, choose] = useState<Platform>(
+			linked || location.hash === "#import" ? "LeetCode" : "Codeforces",
+		);
+	const [data, show] = useState<Profile[]>([]),
+		[message, report] = useState(""),
+		[busy, lock] = useState(false);
+	const [auto, watch] = useState(true),
+		[updated, stamp] = useState("");
+	const job = useRef<AbortController | null>(null);
+	const names = useLiveQuery(() => profiles.toArray(), []) || [];
+	const legacy =
+		useLiveQuery(
+			() => personal.rows.filter((r) => r.platform === "LeetCode").count(),
+			[],
+		) || 0;
+	const [entry, enter] = useState(!!linked || location.hash === "#import");
+	const current = data[0];
 	useEffect(() => {
-		if (modal !== "Import") clearResult(null);
-	}, [modal]);
-	const [collapsed, toggle] = useState(innerWidth < 850),
-		[light, theme] = useState(localStorage.theme === "light");
-	const snapshot = useLiveQuery(
-		async () => ({
-			db,
-			rows: await db.rows.orderBy("date").reverse().toArray(),
-			attempts: await db.attempts.orderBy("date").reverse().toArray(),
-		}),
-		[db],
-	);
-	const rows = snapshot?.db === db ? snapshot.rows : undefined;
-	const attempts = snapshot?.db === db ? snapshot.attempts : undefined;
-	useEffect(() => {
-		if (!demo) localStorage.workspace = "personal";
-		if (location.hash) history.replaceState(null, "", location.pathname);
-		if (demo) seed().catch((e) => fail(String(e)));
-		function shortcut(e: KeyboardEvent) {
-			if (e.key === "Escape") show("");
-			if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-				e.preventDefault();
-				show("Search");
+		if (!auto || !current || compare || current.platform !== "Codeforces")
+			return;
+		const controller = new AbortController();
+		const timer = setTimeout(async () => {
+			try {
+				const rows = await recent(
+					current.name,
+					controller.signal,
+					() => {},
+					current.rows,
+				);
+				if (!controller.signal.aborted) {
+					show([{ ...current, rows }]);
+					stamp(new Date().toLocaleTimeString());
+					report("");
+				}
+			} catch {
+				if (!controller.signal.aborted) {
+					report("Could not refresh submissions. Retrying in one minute.");
+					show([{ ...current }]);
+				}
 			}
-		}
-		function report(e: PromiseRejectionEvent) {
-			fail(String(e.reason));
-		}
-		window.addEventListener("keydown", shortcut);
-		window.addEventListener("unhandledrejection", report);
+		}, 60000);
 		return () => {
-			window.removeEventListener("keydown", shortcut);
-			window.removeEventListener("unhandledrejection", report);
+			clearTimeout(timer);
+			controller.abort();
 		};
-	}, [demo]);
-	if (!rows || !attempts) return <p>Opening local library…</p>;
-	function go(p: string) {
-		pageSet(p);
-		show("");
-		set("");
-		if (innerWidth < 850) toggle(true);
+	}, [auto, current, compare]);
+	function reset(next: boolean) {
+		if (current) remember({ ...last, [current.platform]: current.name });
+		linked = null;
+		job.current?.abort();
+		job.current = null;
+		show([]);
+		mode(next);
+		report("");
+		lock(false);
+		enter(false);
+		stamp("");
 		window.scrollTo(0, 0);
 	}
-	function switchMode() {
-		localStorage.workspace = demo ? "personal" : "demo";
-		mode(!demo);
-		select("");
-		go("Overview");
+	async function submit(form: HTMLFormElement, provider: Platform) {
+		const fields = new FormData(form);
+		const controller = new AbortController();
+		job.current = controller;
+		lock(true);
+		report("");
+		try {
+			const inputs = compare ? ["a", "b"] : ["a"];
+			const handles = inputs.map((k) =>
+				handle(String(fields.get(k)), provider),
+			);
+			if (compare && handles[0].toLowerCase() === handles[1].toLowerCase())
+				throw Error("Choose two different profiles.");
+			const results: Profile[] = [];
+			for (const i of inputs.keys()) {
+				if (entry && provider === "LeetCode" && !compare) {
+					const name = handles[i],
+						id = name.toLowerCase();
+					const prior = await profiles.get(id);
+					const row = submission.parse({
+						id: linked ? "lc-" + linked[2] : crypto.randomUUID(),
+						title: fields.get("title"),
+						platform: provider,
+						language: fields.get("language"),
+						difficulty: fields.get("difficulty"),
+						date: new Date(String(fields.get("date"))).toISOString(),
+						code: "",
+						tags: String(fields.get("tags"))
+							.split(",")
+							.map((t) => t.trim())
+							.filter(Boolean),
+						verdict: fields.get("verdict"),
+					});
+					const profile = {
+						id,
+						name,
+						platform: provider,
+						rows: [row, ...(prior?.rows || []).filter((v) => v.id !== row.id)],
+					};
+					controller.signal.throwIfAborted();
+					await profiles.put(profile);
+					results.push(profile);
+				} else
+					results.push(
+						await load(provider, handles[i], controller.signal, (v) => {
+							if (job.current === controller) report(v);
+						}),
+					);
+				controller.signal.throwIfAborted();
+			}
+			choose(provider);
+			show(results);
+			report("");
+			stamp(new Date().toLocaleTimeString());
+			window.scrollTo(0, 0);
+		} catch (e) {
+			if (job.current === controller)
+				report(
+					e instanceof SyntaxError
+						? "Choose a valid JSON file."
+						: e instanceof Error && e.name !== "ZodError"
+							? e.message
+							: "This file needs CodeAmazing submission history. Check its format.",
+				);
+		} finally {
+			if (job.current === controller) lock(false);
+		}
 	}
-	function open(v: Row) {
-		select(v.id);
-		go("Solution");
+	function inputs(provider: Platform, k: string) {
+		const lc = provider === "LeetCode";
+		return (
+			<div className="field" key={provider + k}>
+				<label>
+					{compare
+						? k === "a"
+							? "First profile"
+							: "Second profile"
+						: lc
+							? "Username or profile URL"
+							: "Handle or profile URL"}
+					<input
+						required
+						list={lc ? "saved" : undefined}
+						name={k}
+						placeholder={lc ? "LeetCode username" : "Codeforces handle"}
+						defaultValue={compare && k === "a" ? last[provider] || "" : ""}
+					/>
+				</label>
+			</div>
+		);
 	}
-	const r = rows.find((v) => v.id === id) || rows[0];
-	const ctx: Props = {
-		rows,
-		attempts,
-		db,
-		go,
-		open,
-		add: () => show("Import"),
-		r,
-		update: (patch) => {
-			if (r) void db.rows.update(r.id, patch);
-		},
-	};
-	return (
-		<div className={(light ? "light " : "") + (collapsed ? "closed" : "")}>
-			<aside>
-				<div className="brand">
-					<span>
-						<CodeXml />
-					</span>
-					CodeAmazing
+	const [last, remember] = useState<Partial<Record<Platform, string>>>({});
+
+	function form(provider: Platform) {
+		const lc = provider === "LeetCode";
+		return (
+			<form
+				key={provider + compare}
+				onSubmit={(e) => {
+					e.preventDefault();
+					void submit(e.currentTarget, provider);
+				}}
+			>
+				<h2>
+					<Logo platform={provider} />
+					{provider}
+				</h2>
+				<p>
+					{lc
+						? "See public solves and contest stats. Only your username goes to Alfa LeetCode API."
+						: "Fetch public submissions, ratings and contest results by username."}
+				</p>
+				<div className={compare ? "pair" : ""}>
+					{inputs(provider, "a")}
+					{compare && inputs(provider, "b")}
 				</div>
-				<nav>
-					{Object.entries(nav).map(([name, Icon], i) => (
-						<React.Fragment key={name}>
-							{i === 0 && <small>Workspace</small>}
-							<button
-								type="button"
-								title={name}
-								className={page === name ? "active" : ""}
-								onClick={() => go(name)}
-							>
-								<Icon />
-								<span>{name}</span>
-							</button>
-						</React.Fragment>
-					))}
-				</nav>
-				<button
-					type="button"
-					className="profile"
-					onClick={() => show("Profile")}
-				>
-					<b>{demo ? "D" : "L"}</b>
-					<span>
-						{demo ? "Demo workspace" : "My workspace"}
-						<small>Local storage</small>
-					</span>
-					<ChevronDown />
+				{lc && entry && !compare && (
+					<>
+						<label>
+							Problem
+							<input
+								required
+								name="title"
+								defaultValue={linked?.[1].replaceAll("-", " ")}
+							/>
+						</label>
+						<label>
+							Submitted at
+							<input type="datetime-local" name="date" required />
+						</label>
+						<label>
+							Verdict
+							<select name="verdict" required defaultValue="">
+								<option value="">Select verdict</option>
+								<option>Accepted</option>
+								<option>Wrong answer</option>
+								<option>Time limit exceeded</option>
+							</select>
+						</label>
+						<label>
+							Difficulty
+							<select name="difficulty">
+								<option value="">Unknown</option>
+								<option>Easy</option>
+								<option>Medium</option>
+								<option>Hard</option>
+							</select>
+						</label>
+						<label>
+							Language
+							<input name="language" />
+						</label>
+						<label>
+							Topics
+							<input name="tags" placeholder="Arrays, sorting" />
+						</label>
+					</>
+				)}
+
+				<button className="primary" disabled={busy} type="submit">
+					{compare
+						? "Compare profiles"
+						: lc
+							? entry
+								? "Save submission"
+								: "View LeetCode profile"
+							: "View profile"}
+					<ArrowRight />
 				</button>
-			</aside>
-			<main>
-				<header>
-					<div className="actions">
+				{lc && entry && !compare && (
+					<button type="button" onClick={() => enter(false)}>
+						Back to profile lookup
+					</button>
+				)}
+			</form>
+		);
+	}
+	return (
+		<div className={light ? "light" : ""}>
+			<header>
+				<div>
+					<button type="button" className="brand" onClick={() => reset(false)}>
+						<span>
+							<CodeXml />
+						</span>
+						CodeAmazing
+					</button>
+					<nav>
 						<button
 							type="button"
-							aria-label="Toggle navigation"
-							onClick={() => toggle(!collapsed)}
+							className={!compare ? "on" : ""}
+							onClick={() => reset(false)}
 						>
-							<PanelLeft />
-						</button>
-						<strong>{page}</strong>
-					</div>
-					<div className="actions">
-						<button
-							type="button"
-							className="search"
-							onClick={() => {
-								set("");
-								show("Search");
-							}}
-						>
-							<Search />
-							<span>Search solutions…</span>
-							<kbd>Ctrl K</kbd>
-						</button>
-						<button
-							type="button"
-							title="Storage and sync"
-							className="status"
-							onClick={() => go("Settings")}
-						>
-							<Database />
-							<span>
-								{!demo && auto.handle
-									? auto.status.includes("Retrying")
-										? "Sync error"
-										: "Auto · " + auto.handle
-									: "Local only"}
-							</span>
+							<House />
+							Overview
 						</button>
 						<button
 							type="button"
-							aria-label="Switch theme"
-							onClick={() => {
-								localStorage.theme = light ? "dark" : "light";
-								theme(!light);
-							}}
+							className={compare ? "on" : ""}
+							onClick={() => reset(true)}
 						>
-							{light ? <Moon /> : <Sun />}
+							<ArrowLeftRight />
+							Compare
 						</button>
-						<button
-							type="button"
-							aria-label="Notifications"
-							onClick={() => show("Notifications")}
-						>
-							<Bell />
-						</button>
-					</div>
-				</header>
-				<article key={page + demo}>
-					{demo && (
-						<div className="demo flex">
-							<span>
-								<FlaskConical /> Demo mode · Sample data
-							</span>
-							<button type="button" onClick={switchMode}>
-								Use my workspace →
-							</button>
+					</nav>
+					<button
+						type="button"
+						aria-label="Switch theme"
+						onClick={() => {
+							localStorage.theme = light ? "dark" : "light";
+							theme(!light);
+						}}
+					>
+						{light ? <Moon /> : <Sun />}
+					</button>
+				</div>
+			</header>
+			<main className={current ? "" : "home"}>
+				{!current ? (
+					<>
+						<div className="intro">
+							<h1>
+								{compare ? "Compare profiles" : "Explore your coding progress"}
+								<em>.</em>
+							</h1>
+							<p>
+								{compare
+									? "See who solved what, when, and how often."
+									: "Choose a platform to see your records, milestones and solved problems."}
+							</p>
 						</div>
-					)}
-					{error && (
-						<button type="button" className="card" onClick={() => fail("")}>
-							{error} ×
-						</button>
-					)}
-					{page === "Overview" ? (
-						<Overview {...ctx} />
-					) : page === "My Solutions" ? (
-						<Library {...ctx} query={query} set={set} />
-					) : page === "Settings" ? (
-						<>
-							<section className="card">
-								<h2>Workspace</h2>
-								<p>
-									Stored in this browser for this site. Export a backup before
-									clearing site data.
-								</p>
-								<button
-									type="button"
-									className="secondary"
-									onClick={switchMode}
-								>
-									{demo ? "Use my workspace" : "Explore demo"}
-								</button>
-							</section>
-							{!demo && <Connections {...ctx} auto={auto} />}
-							<section className="card">
-								<h2>Data controls</h2>
-								<p>
-									Backups include source code and saved history. Restore merges
-									records and replaces matching IDs.
-								</p>
-								<div className="actions wrap">
-									<button
-										type="button"
-										className="secondary"
-										onClick={() => {
-											const a = document.createElement("a");
-											a.href = URL.createObjectURL(
-												new Blob([JSON.stringify({ rows, attempts })], {
-													type: "application/json",
-												}),
-											);
-											a.download = "codeamazing.json";
-											a.click();
-											setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-										}}
-									>
-										Export JSON
-									</button>
-									<label>
-										Restore JSON
-										<input
-											type="file"
-											accept=".json"
-											onChange={async (e) => {
-												const f = e.target.files?.[0];
-												if (f && confirm("Merge this backup?")) {
-													await db.restore(JSON.parse(await f.text()));
-													go("My Solutions");
-												}
-											}}
-										/>
-									</label>
-									{!demo && (
+						<datalist id="saved">
+							{names.map((n) => (
+								<option key={n.id} value={n.name} />
+							))}
+						</datalist>
+						{compare ? (
+							<>
+								<div className="tabs">
+									{platforms.map((v) => (
 										<button
 											type="button"
-											onClick={async () => {
-												if (
-													confirm("Delete all personal data from this browser?")
-												) {
-													auto.configure("");
-													localStorage.removeItem("lcImport");
-													await personal.delete();
-													for (const k of ["workspace", "theme", "sync", "cf"])
-														localStorage.removeItem(k);
-													sessionStorage.removeItem("topic");
-													location.reload();
-												}
+											disabled={busy}
+											key={v}
+											className={platform === v ? "on" : ""}
+											onClick={() => {
+												choose(v);
+												report("");
 											}}
 										>
-											Delete personal data
+											{v}
 										</button>
-									)}
+									))}
 								</div>
-							</section>
-						</>
-					) : page === "Solution" && r ? (
-						<section className="card">
-							<div className="flex">
-								<h2>{r.title}</h2>
+								{form(platform)}
+							</>
+						) : (
+							<div className="pair entry">{platforms.map(form)}</div>
+						)}
+						{names.length > 0 && !compare && (
+							<div className="actions">
+								<small>Saved LeetCode profiles · opens public stats</small>
+								{names.map((n) => (
+									<button
+										type="button"
+										disabled={busy}
+										key={n.id}
+										onClick={() => {
+											choose("LeetCode");
+											show([n]);
+											report("");
+										}}
+									>
+										{n.name}
+									</button>
+								))}
+							</div>
+						)}
+					</>
+				) : (
+					<div className="line">
+						<button type="button" onClick={() => reset(compare)}>
+							<ChevronLeft />
+							Change {compare ? "profiles" : "profile"}
+						</button>
+						{!compare && (
+							<div className="actions">
+								{current.platform === "Codeforces" && (
+									<button
+										type="button"
+										aria-pressed={auto}
+										onClick={() => watch(!auto)}
+									>
+										<RefreshCw />
+										{auto ? "Auto-refresh on" : "Refresh paused"} · {updated}
+									</button>
+								)}
 								<button
 									type="button"
-									onClick={() => ctx.update({ favorite: !r.favorite })}
+									className="primary"
+									onClick={() => reset(true)}
 								>
-									<Star fill={r.favorite ? "gold" : "none"} />
-									Favorite
+									Compare
+									<ArrowLeftRight />
 								</button>
 							</div>
-							<p>
-								{[
-									r.platform,
-									r.language,
-									r.verdict,
-									r.difficulty,
-									new Date(r.date).toLocaleString(),
-									r.runtime != null ? r.runtime + " ms" : "",
-									r.memory != null ? r.memory + " bytes" : "",
-								]
-									.filter(Boolean)
-									.join(" · ")}
-							</p>
-							{r.url && (
-								<a href={r.url} target="_blank" rel="noreferrer">
-									Problem ↗
-								</a>
-							)}
-							<p>
-								Tags · {r.tags.join(", ") || "Unavailable"}
-								<br />
-								Local pattern matches · {classify(r.code).join(", ") || "None"}
-							</p>
-							<select
-								aria-label="Version"
-								value={r.id}
-								onChange={(e) => select(e.target.value)}
-							>
-								{rows
-									.filter((v) => key(r) === key(v))
-									.map((v) => (
-										<option key={v.id} value={v.id}>
-											{new Date(v.date).toLocaleString()} · {v.language}
-										</option>
-									))}
-							</select>
-							<Review key={r.id} {...ctx} r={r} />
-							<textarea
-								key={"notes" + r.id}
-								placeholder="Personal notes · saved when you leave this field"
-								defaultValue={r.notes}
-								onBlur={(e) => ctx.update({ notes: e.target.value })}
-							/>
-							<button
-								type="button"
-								onClick={async () => {
-									if (
-										confirm("Delete this version and its associated records?")
-									) {
-										await db.transaction(
-											"rw",
-											db.rows,
-											db.attempts,
-											async () => {
-												await db.rows.delete(r.id);
-												await db.attempts
-													.filter((a) => a.source === r.id)
-													.delete();
-											},
-										);
-										go("My Solutions");
-									}
-								}}
-							>
-								Delete version
+						)}
+					</div>
+				)}
+				{(busy || message) && (
+					<section role="status" className="line">
+						{message || "Loading…"}
+						{busy && (
+							<button type="button" onClick={() => reset(compare)}>
+								Cancel
 							</button>
-						</section>
-					) : (
-						<Feature page={page} ctx={ctx} />
-					)}
-				</article>
-			</main>
-			{modal && (
-				<div className="overlay" role="presentation">
-					<section role="dialog" className="card dialog">
-						<button
-							type="button"
-							className="close"
-							aria-label="Close"
-							onClick={() => show("")}
-						>
-							<X />
-						</button>
-						{modal === "Import" ? (
-							<>
-								{demo && <p>Saving to your personal workspace.</p>}
-								<Import
-									result={result}
-									save={async (v) => {
-										if (result && (await personal.rows.get(v.id)))
-											throw Error(
-												"Submission already saved. Open it in My Solutions.",
-											);
-										await personal.rows.add(v);
-										if (demo) switchMode();
-										open(v);
-									}}
-								/>
-							</>
-						) : modal === "Search" ? (
-							<>
-								<h2>Search solutions</h2>
-								<input
-									placeholder="Problem or code"
-									value={query}
-									onChange={(e) => set(e.target.value)}
-								/>
-								<List
-									rows={rows
-										.filter((r) =>
-											(r.title + r.code)
-												.toLowerCase()
-												.includes(query.toLowerCase()),
-										)
-										.slice(0, 30)}
-									open={open}
-								/>
-							</>
-						) : modal === "Profile" ? (
-							<button type="button" onClick={switchMode}>
-								{demo ? "Use my workspace" : "Explore demo"}
-							</button>
-						) : (
-							<>
-								<h2>Notifications</h2>
-								<p>
-									{rows.filter((v) => !v.code).length} submissions without
-									source code.
-								</p>
-								<button type="button" onClick={() => go("My Solutions")}>
-									Open library
-								</button>
-							</>
 						)}
 					</section>
-				</div>
-			)}
+				)}
+				{current &&
+					(current.platform === "LeetCode" ? (
+						<LeetCode
+							data={data}
+							legacy={legacy}
+							update={(next) =>
+								show((old) => old.map((p) => (p.name === next.name ? next : p)))
+							}
+						/>
+					) : (
+						<StatsPanel p={current} other={data[1]} />
+					))}
+			</main>
 		</div>
 	);
 }
-
 const root = document.getElementById("root");
 if (root) createRoot(root).render(<App />);
