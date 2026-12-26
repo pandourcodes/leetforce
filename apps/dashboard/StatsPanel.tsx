@@ -229,7 +229,9 @@ function Calendar({
 										style={{
 											gridRow: i === 0 ? start.getDay() + 1 : undefined,
 											background: n ? "var(--heat)" : "var(--line)",
-											opacity: n ? 0.36 + (0.64 * n) / stats.days[0][1] : 1,
+											opacity: n
+												? 1 - (month ? 0.23 : 0.64) * (1 - n / stats.days[0][1])
+												: 1,
 										}}
 										onClick={() => choose(selected === date ? "" : date)}
 									>
@@ -394,7 +396,7 @@ export function StatsPanel({ p, other }: { p: Profile; other?: Profile }) {
 						<BarChart3 />
 						{year ? "Monthly" : "Yearly"} solves
 					</h2>
-					<small>
+					<small className="series-label">
 						{p.name}
 						{other && <em> · {other.name}</em>}
 					</small>

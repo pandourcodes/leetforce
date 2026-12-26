@@ -6,16 +6,27 @@ body {
 	font:
 		14px "Inter Variable",
 		sans-serif;
-	background: #090b12;
+	background: #101214;
 }
 #root > div {
-	--bg: #0b0d15;
-	--card: #141722;
-	--text: #f1f2fb;
-	--muted: #a2aac1;
-	--line: #282d3d;
-	--accent: #b499ff;
-	--blue: #63b9ff;
+	--bg: #101214;
+	--card: #1a1d20;
+	--text: #f5f4ef;
+	--muted: #abb3b6;
+	--line: #303539;
+	--accent: #69d9bf;
+	--peer: #f5bc73;
+	--action: #5ccfb4;
+	--action-hover: #7ee1c8;
+	--ink: #09241e;
+	--tint: #5ccfb416;
+	--brand: var(--action);
+	--focus: var(--accent);
+	--field-line: #41484c;
+	--placeholder: #929b9e;
+	--cf: #82bbef;
+	--lc: #f5bc73;
+	--heat-ink: var(--ink);
 	min-height: 100vh;
 	background: var(--bg);
 	color: var(--text);
@@ -28,7 +39,18 @@ body {
 	--line: #dfe2ee;
 	--muted: #595e73;
 	--accent: #7045cd;
-	--blue: #0866b6;
+	--peer: #0866b6;
+	--action: #7650ed;
+	--action-hover: #855ff8;
+	--ink: white;
+	--tint: #916aff1a;
+	--brand: linear-gradient(135deg, #a97dff, #633ceb);
+	--focus: #8962ef;
+	--field-line: var(--line);
+	--placeholder: #707583;
+	--cf: var(--peer);
+	--lc: #ad6808;
+	--heat-ink: white;
 	color-scheme: light;
 }
 button,
@@ -69,7 +91,7 @@ button {
 }
 button:hover,
 button.on {
-	background: #916aff1a;
+	background: var(--tint);
 	color: var(--accent);
 }
 button:disabled {
@@ -77,12 +99,13 @@ button:disabled {
 	cursor: default;
 }
 .primary {
-	background: #7650ed;
-	color: white;
+	background: var(--action);
+	color: var(--ink);
+	font-weight: 650;
 }
 .primary:hover {
-	background: #855ff8;
-	color: white;
+	background: var(--action-hover);
+	color: var(--ink);
 }
 svg {
 	width: 18px;
@@ -113,8 +136,8 @@ header > div {
 	height: 35px;
 	display: grid;
 	place-items: center;
-	background: linear-gradient(135deg, #a97dff, #633ceb);
-	color: white;
+	background: var(--brand);
+	color: var(--ink);
 	border-radius: 11px;
 }
 .brand svg,
@@ -125,11 +148,11 @@ header > div {
 }
 .cf {
 	background: #419cff1c;
-	color: var(--blue);
+	color: var(--cf);
 }
 .lc {
 	background: #fcb02b1c;
-	color: #edaa36;
+	color: var(--lc);
 }
 main {
 	max-width: 1130px;
@@ -173,7 +196,11 @@ a {
 }
 h1 em,
 small em {
-	color: var(--blue);
+	color: var(--peer);
+}
+.series-label,
+.intro em {
+	color: var(--accent);
 }
 .intro p {
 	font-size: 16px;
@@ -225,7 +252,7 @@ label {
 }
 input,
 select {
-	border: 1px solid var(--line);
+	border: 1px solid var(--field-line);
 	background: var(--bg);
 	padding: 10px 12px;
 	border-radius: 8px;
@@ -246,9 +273,12 @@ input[type="checkbox"] {
 	display: inline;
 	width: auto;
 }
-input:focus,
-select:focus {
-	outline: 2px solid #8962ef;
+input::placeholder {
+	color: var(--placeholder);
+}
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
 }
 input::file-selector-button {
 	border: 0;
@@ -285,7 +315,7 @@ input::file-selector-button {
 	color: var(--accent);
 }
 .cards section:nth-child(2) svg {
-	color: var(--blue);
+	color: var(--cf);
 }
 .cards section:nth-child(3) svg {
 	color: #29c399;
@@ -325,7 +355,7 @@ i {
 .pair:not(.solo) > section:nth-child(2) i,
 .break > div:nth-child(3) i,
 .chart i:nth-child(2) {
-	background: var(--blue);
+	background: var(--peer);
 }
 .break,
 .metrics > div {
@@ -343,7 +373,7 @@ i {
 	text-align: right;
 }
 .metrics b:nth-child(3) {
-	color: var(--blue);
+	color: var(--peer);
 }
 .metrics b:first-child {
 	text-align: left;
@@ -354,7 +384,7 @@ i {
 	overflow: auto;
 }
 .badge {
-	background: #926aff10;
+	background: var(--tint);
 	color: var(--accent);
 	border-radius: 9px;
 	padding: 12px;
@@ -493,7 +523,7 @@ i {
 	min-width: 664px;
 }
 .heat.second {
-	--heat: var(--blue);
+	--heat: var(--peer);
 }
 .heat.short {
 	min-width: 0;
@@ -513,7 +543,7 @@ i {
 	outline: 2px solid var(--text);
 }
 .heat.short button:enabled {
-	color: #0b0d15;
+	color: var(--heat-ink);
 	font-weight: bold;
 }
 
@@ -541,7 +571,7 @@ a svg {
 	height: 13px;
 }
 .cards strong em {
-	color: var(--blue);
+	color: var(--peer);
 	font: inherit;
 }
 .cards strong {
@@ -558,7 +588,7 @@ a svg {
 }
 .pair > section:nth-child(2) .record i,
 .pair > section:nth-child(2) .month i {
-	background: var(--blue);
+	background: var(--peer);
 }
 
 .entry form .primary {
