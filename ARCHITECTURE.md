@@ -1,4 +1,4 @@
-# CodeAmazing architecture
+# LeetForce architecture
 
 The React dashboard uses two screens. apps/dashboard/main.tsx owns navigation and form state. StatsPanel renders submission history. PublicProfile displays independently fetched LeetCode aggregates. No model, code execution, signed source request or cloud database is needed.
 

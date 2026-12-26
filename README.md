@@ -1,16 +1,16 @@
-# CodeAmazing
+# LeetForce
 
 A free profile tracker with two screens, Overview and Compare. It needs no account, AI model or API credentials.
 
 ## Start locally
 
-On Windows with Node 24 and npm 11, run these commands from D:\CodeAmazing. Use npm.cmd ci first only on a fresh checkout.
+On Windows with Node 24 and npm 11, run these commands from the repository root. Use npm.cmd ci first only on a fresh checkout.
 
 ```powershell
 npm.cmd run dev
 ```
 
-Open [CodeAmazing](http://localhost:5173/). The local Node middleware is required for live profiles. Keep it bound to localhost.
+Open [LeetForce](http://localhost:5173/). The local Node middleware is required for live profiles. Keep it bound to localhost.
 
 ## Overview
 

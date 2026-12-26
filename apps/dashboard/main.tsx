@@ -189,7 +189,7 @@ function App() {
 						<span>
 							<CodeXml />
 						</span>
-						CodeAmazing
+						LeetForce
 					</button>
 					<nav>
 						<button
